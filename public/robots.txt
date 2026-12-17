@@ -25,6 +25,8 @@ Disallow: /afiliacja
 Disallow: /partnerzy
 Disallow: /materialy/pakiet-kart-sytuacyjnych-dla-taty-happybirth.html
 Disallow: /materialy/szybkie-i-odzywcze-obiady-15-min-happybirth.html
+Disallow: /materialy/teczka-urzedowa-i-sen-noworodka-happybirth.html
+Disallow: /materialy/atlas-rozszerzania-diety-100-produktow-happybirth.html
 
 # Jawne zezwolenie dla botów wyszukiwarek AI (Generative Engine Optimization — GEO) wyłącznie na treści konsumenckie E-E-A-T
 User-agent: OAI-SearchBot

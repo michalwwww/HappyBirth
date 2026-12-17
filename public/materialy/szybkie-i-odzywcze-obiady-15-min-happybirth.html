@@ -3,99 +3,244 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>E-book PDF: Szybkie i Odżywcze Obiady w 15 Minut dla Przyszłej Mamy i w Czasie Laktacji · HappyBirth.pl</title>
+  <title>E-book & Planner PDF: Szybkie Obiady w 15 Minut, Żelazna Rezerwa do Zamrażarki i Kulki Mocy w Laktacji · HappyBirth.pl</title>
   <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #FBF8F4;
       color: #1A1512;
       margin: 0;
-      padding: 32px 16px;
-      line-height: 1.6;
+      padding: 24px 14px;
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    body.night-mode {
+      background: #140513;
+      color: #FBF8F4;
     }
     .sheet {
-      max-width: 820px;
+      max-width: 900px;
       margin: 0 auto;
       background: #ffffff;
       border: 1px solid #EAE3DB;
       border-radius: 24px;
-      padding: 40px;
+      padding: 32px;
       box-shadow: 0 12px 32px rgba(26, 21, 18, 0.06);
     }
-    @media (max-width: 640px) {
-      .sheet { padding: 20px 16px; border-radius: 18px; }
-      h1 { font-size: 22px; }
+    body.night-mode .sheet {
+      background: #1E081C;
+      border-color: #3D0E39;
+    }
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #20071E;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+    body.night-mode .top-header {
+      border-bottom-color: #DA0271;
     }
     .badge {
       display: inline-block;
       background: #FAE3EB;
       color: #DA0271;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       padding: 6px 14px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     h1 {
-      font-size: 28px;
-      margin: 0 0 10px 0;
+      font-size: 25px;
+      margin: 0 0 8px 0;
       color: #20071E;
+      line-height: 1.25;
     }
+    body.night-mode h1 { color: #FBF8F4; }
     .subtitle {
       color: #544A44;
-      font-size: 15px;
-      margin-bottom: 24px;
+      font-size: 14px;
+      margin: 0;
     }
+    body.night-mode .subtitle { color: #D7CCC3; }
     .toolbar {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 28px;
-      padding-bottom: 20px;
+      align-items: center;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
       border-bottom: 1px solid #EAE3DB;
     }
+    body.night-mode .toolbar { border-bottom-color: #3D0E39; }
     .btn {
       background: #DA0271;
       color: #fff;
       border: none;
-      padding: 12px 24px;
+      padding: 10px 20px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12.5px;
       cursor: pointer;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
+    .btn:hover { background: #B8005F; }
     .btn-secondary {
       background: #FBF8F4;
       color: #1A1512;
       border: 1px solid #EAE3DB;
     }
+    body.night-mode .btn-secondary {
+      background: #2C0C2B;
+      color: #FBF8F4;
+      border-color: #461643;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: #FBF8F4;
+      color: #544A44;
+      border: 1px solid #EAE3DB;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    body.night-mode .tab-btn {
+      background: #250A24;
+      color: #D7CCC3;
+      border-color: #3D0E39;
+    }
+    .tab-btn.active {
+      background: #20071E;
+      color: #FCD705;
+      border-color: #20071E;
+    }
+    body.night-mode .tab-btn.active {
+      background: #DA0271;
+      color: #ffffff;
+      border-color: #FF4BA8;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .myth-banner {
+      background: linear-gradient(135deg, #250A24 0%, #3B0D36 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+    }
+    .myth-banner h3 {
+      margin: 0 0 6px 0;
+      font-size: 15px;
+      color: #FCD705;
+    }
+    .myth-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: #EAD5E5;
+    }
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
     .recipe {
       border: 1px solid #EAE3DB;
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 18px;
+      padding: 18px 20px;
       background: #FFFDFA;
     }
+    body.night-mode .recipe {
+      background: #250A24;
+      border-color: #3D0E39;
+    }
+    .recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
     .recipe h2 {
-      font-size: 18px;
-      margin: 0 0 6px 0;
+      font-size: 16.5px;
+      margin: 0;
       color: #DA0271;
+    }
+    body.night-mode .recipe h2 { color: #FF6EB9; }
+    .tag-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #FAE3EB;
+      color: #9D174D;
+      white-space: nowrap;
     }
     .meta {
       font-size: 12px;
       font-weight: 700;
       color: #867A72;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+    body.night-mode .meta { color: #C4ADC0; }
+    .recipe p {
+      margin: 6px 0;
+      font-size: 13.5px;
+    }
+    .fridge-poster {
+      border: 2px dashed #DA0271;
+      border-radius: 20px;
+      padding: 24px;
+      background: #FFF9FC;
+      margin-top: 12px;
+    }
+    body.night-mode .fridge-poster {
+      background: #220820;
+      border-color: #FF4BA8;
     }
     .shopping-box {
       background: #F2F9FC;
       border: 1px solid #CBE6F2;
       border-radius: 16px;
       padding: 22px;
-      margin-top: 28px;
+      margin-top: 16px;
+    }
+    body.night-mode .shopping-box {
+      background: #16222A;
+      border-color: #2A4759;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .check-item input {
+      margin-top: 3px;
+      accent-color: #DA0271;
+      width: 16px;
+      height: 16px;
     }
     .footer {
       margin-top: 32px;
@@ -105,73 +250,249 @@
       color: #867A72;
     }
     @media print {
-      body { background: #fff; padding: 0; }
-      .sheet { box-shadow: none; border: none; padding: 12px; }
-      .toolbar { display: none; }
+      body, body.night-mode { background: #fff !important; color: #000 !important; padding: 0; }
+      .sheet { box-shadow: none; border: none; padding: 8px; }
+      .toolbar, .tabs { display: none !important; }
+      .tab-panel { display: block !important; margin-bottom: 24px; }
+      .recipe { break-inside: avoid; }
+      .fridge-poster { break-before: page; }
     }
   </style>
 </head>
 <body>
   <div class="sheet">
-    <span class="badge">Prezent Bonusowy dla Kursantki HappyBirth.pl</span>
-    <h1>Szybkie i Odżywcze Obiady w 15 Minut dla Przyszłej Mamy i w Czasie Laktacji</h1>
-    <p class="subtitle">
-      Praktyczny e-book z przepisami bogatymi w żelazo, kwas foliowy, kwasy DHA i białko + gotowa lista zakupów na cały tydzień.
-    </p>
+    <div class="top-header">
+      <div>
+        <span class="badge">🎁 Prezent za 1. Polecenie · Pakiet Kulinarny Mamy i Taty</span>
+        <h1>Szybkie i Odżywcze Obiady w 15 Minut + Żelazna Rezerwa do Zamrażarki na Połóg</h1>
+        <p class="subtitle">
+          Praktyczny planner żywieniowy na III trymestr, połóg i laktację: dania bogate w żelazo hemowe, DHA, cholinę i wapń, przekąski „jedną ręką” na nocne karmienie oraz karta na lodówkę dla gości.
+        </p>
+      </div>
+    </div>
 
     <div class="toolbar">
-      <button class="btn" onclick="window.print()">🖨️ Zapisz jako PDF / Wydrukuj e-book</button>
+      <button class="btn" onclick="window.print()">🖨️ Zapisz jako PDF / Wydrukuj całość (A4)</button>
+      <button class="btn btn-secondary" onclick="copyShoppingListForPartner()">📲 Kopiuj listę zakupów na WhatsApp dla Taty</button>
+      <button class="btn btn-secondary" onclick="document.body.classList.toggle('night-mode')">🌙 Tryb nocny (do karmienia)</button>
       <a class="btn btn-secondary" href="/strefa">← Wróć do Strefy Kursantki</a>
     </div>
 
-    <div class="recipe">
-      <h2>1. Kremowy makaron z łososiem pieczonym, szpinakiem baby i skórką cytrynową</h2>
-      <div class="meta">⏱️ Czas przygotowania: 14 minut · Żelazo + Kwasy Omega-3 (DHA)</div>
-      <p><strong>Składniki (2 porcje):</strong> 180 g makaronu pełnoziarnistego, 200 g świeżego filetu z łososia (dobrze wypieczonego), 2 garście szpinaku baby, 3 łyżki serka mascarpone lub ricotty, czosnek, oliwa z oliwek.</p>
-      <p><strong>Przygotowanie:</strong> Ugotuj makaron al dente. Na patelni podduś łososia pokrojonego w kostkę (ok. 6–7 min do pełnego ścięcia białka), dodaj szpinak, łyżkę wody z makaronu i ricottę. Wymieszaj z makaronem.</p>
+    <div class="myth-banner">
+      <h3>💡 Fakt medyczny i dietetyczny (Standard Żywienia w Laktacji):</h3>
+      <p>
+        Nie istnieje profilaktyczna „dieta matki karmiącej” oparta na gotowanym kurczaku z marchewką i ryżem. Pokarm powstaje z krwi, a nie bezpośrednio z treści żołądka. Mama po porodzie potrzebuje gęstych odżywczo posiłków (ok. +500 kcal/dobę), żelaza (odbudowa morfologii po utracie krwi), kwasów Omega-3 DHA oraz odpowiedniego nawodnienia (ok. 2,5–3 l wody dziennie).
+      </p>
     </div>
 
-    <div class="recipe">
-      <h2>2. Złociste curry z czerwonej soczewicy, batata i mleczka kokosowego</h2>
-      <div class="meta">⏱️ Czas przygotowania: 15 minut · Kwas foliowy + Błonnik + Rozgrzewające w połogu</div>
-      <p><strong>Składniki (3 porcje):</strong> 1 szklanka czerwonej soczewicy (nie wymaga namaczania), 1 batat starty na grubych oczkach lub w drobną kostkę, 1 puszka pomidorów krojonych, 200 ml mleczka kokosowego, łagodna kurkuma i imbir.</p>
-      <p><strong>Przygotowanie:</strong> Wrzuć soczewicę, batata, pomidory i mleczko kokosowe do garnka. Gotuj pod przykryciem przez 12–14 minut, aż soczewica stanie się kremowa. Podawaj z kaszą jaglaną lub ryżem basmati.</p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-15min', this)">⏱️ 1. Obiady w 15 Minut (8 przepisów)</button>
+      <button class="tab-btn" onclick="switchTab('tab-freezer', this)">❄️ 2. Żelazna Rezerwa do Zamrażarki (37–38 tydz.)</button>
+      <button class="tab-btn" onclick="switchTab('tab-snacks', this)">🌙 3. Przekąski „Jedną Ręką” na Nocne Karmienie</button>
+      <button class="tab-btn" onclick="switchTab('tab-shopping', this)">🛒 4. Interaktywna Lista Zakupów + Plakat dla Gości</button>
     </div>
 
-    <div class="recipe">
-      <h2>3. Indyk duszony w ziołach z kaszą pęczak, cukinią i pestkami dyni</h2>
-      <div class="meta">⏱️ Czas przygotowania: 15 minut · Lekkostrawne białko + Cynk + Magnez</div>
-      <p><strong>Składniki (2 porcje):</strong> 250 g polędwiczki z indyka, 1 woreczek ugotowanej kaszy pęczak lub bulgur, 1 młoda cukinia, garść prażonych pestek dyni, natka pietruszki, łyżka masła klarowanego.</p>
-      <p><strong>Przygotowanie:</strong> Pokrój indyka w cienkie paski, obsmaż krótko z cukinią i ziołami prowansalskimi, podlej 3 łyżkami wody i duś 8 minut pod przykryciem. Połącz z kaszą i posyp obficie natką pietruszki oraz pestkami dyni.</p>
+    <!-- ZAKŁADKA 1: OBIADY W 15 MINUT -->
+    <div id="tab-15min" class="tab-panel active">
+      <div class="recipe-grid">
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>1. Kremowy makaron z łososiem pieczonym, szpinakiem baby i skórką cytrynową</h2>
+            <span class="tag-pill">DHA + Witamina D + Żelazo</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 14 minut · 2 duże porcje · 1 patelnia</div>
+          <p><strong>Składniki:</strong> 180 g makaronu pełnoziarnistego, 200 g świeżego filetu z łososia (w ciąży zawsze w 100% wypieczonego/uduszonego), 2 garście szpinaku baby, 3 łyżki serka mascarpone lub ricotty (z mleka pasteryzowanego), czosnek, oliwa z oliwek.</p>
+          <p><strong>Przygotowanie:</strong> Ugotuj makaron al dente. Na patelni podduś łososia pokrojonego w kostkę (ok. 6–7 min do pełnego ścięcia białka), dodaj szpinak, 3 łyżki wody z makaronu i ricottę. Wymieszaj z makaronem i skrop sokiem z cytryny (witamina C zwiększa przyswajanie żelaza ze szpinaku).</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>2. Złociste dhal-curry z czerwonej soczewicy, batata i mleczka kokosowego</h2>
+            <span class="tag-pill">Kwas foliowy + Błonnik + Rozgrzewające w połogu</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 15 minut · 3 porcje · Danie jednogarnkowe</div>
+          <p><strong>Składniki:</strong> 1 szklanka czerwonej soczewicy (nie wymaga namaczania), 1 batat starty na grubych oczkach lub w drobną kostkę, 1 puszka pomidorów krojonych, 200 ml mleczka kokosowego, łagodna kurkuma, szczypta imbiru, świeża kolendra lub natka.</p>
+          <p><strong>Przygotowanie:</strong> Wrzuć soczewicę, batata, pomidory i mleczko kokosowe do garnka. Gotuj pod przykryciem przez 12–14 minut, aż soczewica stanie się aksamitna. Podawaj z kaszą jaglaną lub ryżem basmati.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>3. Polędwiczka z indyka duszona w ziołach z kaszą pęczak, cukinią i pestkami dyni</h2>
+            <span class="tag-pill">Lekkostrawne białko + Cynk + Magnez</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 15 minut · 2 porcje</div>
+          <p><strong>Składniki:</strong> 250 g polędwiczki z indyka, 1 woreczek ugotowanej kaszy pęczak lub bulgur, 1 młoda cukinia, garść prażonych pestek dyni (skarbnica cynku i magnezu), pęczek natki pietruszki, łyżka masła klarowanego lub oliwy.</p>
+          <p><strong>Przygotowanie:</strong> Pokrój indyka w cienkie paski, obsmaż krótko z cukinią i ziołami prowansalskimi, podlej 4 łyżkami wody i duś 8 minut pod przykryciem. Połącz z kaszą i posyp obficie natką pietruszki oraz pestkami dyni.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>4. Zielona szakszuka ze szpinakiem, groszkiem, fetą (pasteryzowaną) i ściętym jajkiem</h2>
+            <span class="tag-pill">Cholina dla mózgu dziecka + Witaminy B</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 12 minut · 2 porcje</div>
+          <p><strong>Składniki:</strong> 4 jajka (w ciąży zawsze z całkowicie ściętym żółtkiem i białkiem), 2 garście szpinaku, 1/2 szklanki zielonego groszku mrożonego, 60 g sera feta z mleka pasteryzowanego, pieczywo żytnie na zakwasie.</p>
+          <p><strong>Przygotowanie:</strong> Na patelni z odrobiną oliwy podduś szpinak i groszek (3 min), wbij jajka, posyp pokruszoną fetą i przykryj pokrywką na 7–8 minut do pełnego ścięcia żółtka.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>5. Ekspresowy krem z pieczonych pomidorów i czerwonej papryki z mozzarellą</h2>
+            <span class="tag-pill">Likopen + Witamina C + Wapń</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 14 minut · 3 porcje</div>
+          <p><strong>Składniki:</strong> 500 ml passaty pomidorowej w butelce, 1 czerwona papryka, 1 kulka mozzarelli (z mleka pasteryzowanego), świeża bazylia, łyżka oliwy extra virgin, grzanki pełnoziarniste lub pestki słonecznika.</p>
+          <p><strong>Przygotowanie:</strong> Podduś pokrojoną paprykę na oliwie przez 5 minut, wlej passatę i 150 ml bulionu warzywnego, gotuj 7 minut i zblenduj. Podawaj z kawałkami mozzarelli rozpuszczającymi się w ciepłej zupie.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>6. Szybkie risotto z kaszy jaglanej (Jaglotto) z burakiem, kozim serem pasteryzowanym i orzechami włoskimi</h2>
+            <span class="tag-pill">Odbudowa krwi po porodzie + Kwasy ALA</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 15 minut · 2 porcje</div>
+          <p><strong>Składniki:</strong> 100 g kaszy jaglanej (przelanej wrzątkiem), 2 ugotowane buraki (gotowe z paczki bio), 50 g twarożku koziego lub ricotty (z mleka pasteryzowanego), garść posiekanych orzechów włoskich, tymianek.</p>
+          <p><strong>Przygotowanie:</strong> Ugotuj kaszę jaglaną (12 min). Pod koniec dodaj starte na tarce ugotowane buraki, łyżkę oliwy i twarożek. Wymieszaj na kremowe „jaglotto” i posyp prażonymi orzechami włoskimi.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>7. Tortilla pełnoziarnista z hummusem, pieczonym kurczakiem, awokado i rukolą (Obiad Jedną Ręką)</h2>
+            <span class="tag-pill">Idealne gdy maluszek śpi na rękach</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 8 minut · 2 duże wrapy</div>
+          <p><strong>Składniki:</strong> 2 placki tortilli pełnoziarnistej, 4 łyżki gotowego hummusu z dobrym składem, 150 g upieczonej piersi z kurczaka lub indyka, 1/2 dojrzałego awokado, garść rukoli lub roszponki, paski papryki.</p>
+          <p><strong>Przygotowanie:</strong> Posmaruj tortillę hummusem, ułóż mięso, awokado i warzywa. Zwiń ciasno w rulon niczym burrito i podpiecz 2 minuty na suchej patelni. Nie kruszy się i można jeść jedną ręką!</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>8. Dorsz pieczony w pergaminie z pomidorkami koktajlowymi, cukinią i koperkiem</h2>
+            <span class="tag-pill">Jod dla tarczycy + Zero zmywania garnków</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 5 min pracy + 15 min w piekarniku · 2 porcje</div>
+          <p><strong>Składniki:</strong> 2 polędwiczki ze świeżego dorsza lub miruny (ryba niskortęciowa bezpieczna w ciąży), garść pomidorków koktajlowych, 1/2 cukinii w półplasterkach, koperek, oliwa, kasza kuskus pełnoziarnisty (zalewany tylko wrzątkiem w 3 minuty!).</p>
+          <p><strong>Przygotowanie:</strong> Ułóż rybę i warzywa na arkuszu papieru do pieczenia, skrop oliwą, zawiń w kopertę i piecz 15 min w 190°C. W tym czasie zalej kuskus wrzątkiem. Zero brudnych patelni!</p>
+        </div>
+      </div>
     </div>
 
-    <div class="recipe">
-      <h2>4. Zielona szakszuka ze szpinakiem, groszkiem, fetą (pasteryzowaną) i ściętym jajkiem</h2>
-      <div class="meta">⏱️ Czas przygotowania: 12 minut · Cholina + Witaminy z grupy B</div>
-      <p><strong>Składniki (2 porcje):</strong> 3–4 jajka (w ciąży zawsze z całkowicie ściętym żółtkiem i białkiem), 2 garście szpinaku, 1/2 szklanki zielonego groszku mrożonego, 60 g sera feta z mleka pasteryzowanego, pieczywo żytnie na zakwasie.</p>
-      <p><strong>Przygotowanie:</strong> Na patelni z odrobiną oliwy podduś szpinak i groszek (3 min), wbij jajka, posyp pokruszoną fetą i przykryj pokrywką na 7–8 minut do pełnego ścięcia żółtka.</p>
+    <!-- ZAKŁADKA 2: ŻELAZNA REZERWA DO ZAMRAŻARKI -->
+    <div id="tab-freezer" class="tab-panel">
+      <div class="recipe-grid">
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>❄️ 1. Złoty Bulion Kolagenowo-Korzenny na Pierwsze 7 Dni Połogu (Do picia z kubka)</h2>
+            <span class="tag-pill">Regeneracja tkanek i nawodnienie</span>
+          </div>
+          <div class="meta">📦 Zamroź w 4–6 słoikach (zostaw 3 cm luzu od wieczka) lub woreczkach strunowych na płasko</div>
+          <p><strong>Dlaczego warto:</strong> W pierwszych dobach po porodzie (zarówno drogami natury, jak i po cięciu cesarskim) ciepły, długo gotowany bulion z indyka i wołowiny z imbirem, pietruszką i warzywami korzeniowymi nawadnia, rozgrzewa i dostarcza łatwo przyswajalnych aminokwasów (glicyny i proliny) wspierających gojenie tkanek.</p>
+          <p><strong>Jak podać w połogu:</strong> Tata wyjmuje 1 porcję, podgrzewa w 3 minuty i podaje w kubku termicznym ze słomką bezpośrednio do łóżka.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>❄️ 2. Wolno duszony gulasz wołowo-warzywny z czerwoną papryką i kaszą gryczaną niepaloną</h2>
+            <span class="tag-pill">Bomba żelaza hemowego po utracie krwi</span>
+          </div>
+          <div class="meta">📦 Zamroź 4 gotowe porcje obiadowe na 1. i 2. tydzień po wyjściu ze szpitala</div>
+          <p><strong>Składniki na 4 porcje:</strong> 600 g chudej wołowiny gulaszowej, 2 czerwone papryki, 3 marchewki, 2 pietruszki, 400 ml passaty pomidorowej, liść laurowy, ziele angielskie, majeranek.</p>
+          <p><strong>Instrukcja mrożenia:</strong> Uduś do miękkości w 37. tygodniu ciąży, ostudź i podziel na płaskie woreczki strunowe. Rozmraża się w 8 minut w garnku z 3 łyżkami wody.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>❄️ 3. Domowe klopsiki drobiowo-cukiniowe w łagodnym sosie koperkowym</h2>
+            <span class="tag-pill">Lekkostrawne + Ulubione danie po CC</span>
+          </div>
+          <div class="meta">📦 Zamroź 16 klopsików na tacce, a po zmrożeniu przesyp do jednego woreczka</div>
+          <p><strong>Składniki:</strong> 500 g mielonego mięsa z indyka, 1 starta i odciśnięta cukinia (dzięki niej klopsiki są niezwykle soczyste), 1 jajko, 3 łyżki płatków owsianych górskich, pęczek koperku.</p>
+          <p><strong>Przygotowanie:</strong> Upiecz klopsiki w piekarniku (20 min w 180°C) bez smażenia na tłuszczu. Po rozmrożeniu wystarczy podgrzać je w bulionie z dodatkiem jogurtu greckiego i świeżego koperku.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="recipe">
-      <h2>5. Ekspresowa zupa krem z pieczonych pomidorów i czerwonej papryki z mozzarellą</h2>
-      <div class="meta">⏱️ Czas przygotowania: 15 minut · Witamina C zwiększająca wchłanianie żelaza</div>
-      <p><strong>Składniki (3 porcje):</strong> 500 ml passaty pomidorowej wysokiej jakości, 1 czerwona papryka, 1 kulka mozzarelli (z mleka pasteryzowanego), świeża bazylia, łyżka oliwy z oliwek, grzanki pełnoziarniste.</p>
-      <p><strong>Przygotowanie:</strong> Podduś pokrojoną paprykę na oliwie przez 5 minut, wlej passatę i 150 ml bulionu warzywnego, gotuj 7 minut i zblenduj na gładki krem. Podawaj z kawałkami mozzarelli i świeżą bazylią.</p>
+    <!-- ZAKŁADKA 3: PRZEKĄSKI JEDNĄ RĘKĄ -->
+    <div id="tab-snacks" class="tab-panel">
+      <div class="recipe-grid">
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>🌙 1. Nocne „Kulki Mocy” Laktacyjne (Lactation Energy Bites — Bez Pieczenia)</h2>
+            <span class="tag-pill">Beta-glukany z owsa + Zdrowe tłuszcze</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania: 10 minut · Przechowuj w słoiku w lodówce do 10 dni (lub zamroź)</div>
+          <p><strong>Dlaczego ratują o 3:00 w nocy:</strong> Podczas nocnego karmienia wyrzut oksytocyny często wywołuje nagłe uczucie wilczego głodu i pragnienia. Zamiast sięgać po batony z syropem glukozowym, miej przy łóżku słoik tych kulek — nie kruszą się na główkę maluszka i dają stabilną energię.</p>
+          <p><strong>Składniki (na 18 kulek):</strong> 1,5 szklanki płatków owsianych górskich, 3 łyżki mielonego siemienia lnianego, 4 łyżki masła migdałowego lub orzechowego 100%, 8 miękkich daktyli bez pestek (zblendowanych z 3 łyżkami ciepłej wody), 2 łyżki gorzkiej czekolady 70% lub kakao, szczypta cynamonu cejlońskiego.</p>
+          <p><strong>Przygotowanie:</strong> Wymieszaj wszystkie składniki w misce, uformuj kulki wielkości orzecha włoskiego i schłodź 30 minut w lodówce.</p>
+        </div>
+
+        <div class="recipe">
+          <div class="recipe-header">
+            <h2>🌙 2. Nocny Koktajl Regeneracyjny w Bidonie ze Słomką („Koszyk Karmieniowy”)</h2>
+            <span class="tag-pill">Wapń + Magnez + 400 kcal w płynie</span>
+          </div>
+          <div class="meta">⏱️ Czas przygotowania przez Tatę wieczorem: 2 minuty</div>
+          <p><strong>Składniki:</strong> 250 ml kefiru lub napoju roślinnego wzbogaconego w wapń, 1 dojrzały banan, 1 garść borówek amerykańskich (mogą być mrożone), 1 łyżka masła migdałowego, 2 łyżki płatków owsianych.</p>
+          <p><strong>Wskazówka praktyczna:</strong> Zblenduj wieczorem i wlej do termicznego kubka ze słomką — wypijesz go jedną ręką podczas pierwszego nocnego karmienia bez wstawania do kuchni.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="shopping-box">
-      <h3 style="margin-top: 0; color: #006A96;">🛒 Gotowa Lista Zakupów na Tydzień (1 wizyta w sklepie)</h3>
-      <ul style="margin: 0; padding-left: 20px; font-size: 13.5px;">
-        <li><strong>Warzywa i zielenina:</strong> 2 opakowania szpinaku baby, 2 pęczki natki pietruszki, świeża bazylia, 2 bataty, 2 cukinie, 2 czerwone papryki, czosnek, cytryna, świeży imbir.</li>
-        <li><strong>Produkty zbożowe i strączki:</strong> Makaron pełnoziarnisty (500 g), czerwona soczewica (500 g), kasza pęczak / bulgur, kasza jaglana, chleb żytni na zakwasie.</li>
-        <li><strong>Białko i nabiał (wyłącznie z mleka pasteryzowanego):</strong> Świeży filet z łososia (200 g), polędwiczka z indyka (250 g), jajka klasy A, ser ricotta/mascarpone, ser feta pasteryzowany, mozzarella.</li>
-        <li><strong>Spiżarnia:</strong> Oliwa z oliwek extra virgin, pestki dyni, mleczko kokosowe, passata pomidorowa i pomidory krojone w puszce.</li>
-      </ul>
+    <!-- ZAKŁADKA 4: LISTA ZAKUPÓW + PLAKAT DLA GOŚCI -->
+    <div id="tab-shopping" class="tab-panel">
+      <div class="shopping-box">
+        <h3 style="margin-top: 0; color: #006A96;">🛒 Interaktywna Lista Zakupów dla Taty (Odhaczaj na telefonie)</h3>
+        <div id="shopping-list-items">
+          <label class="check-item"><input type="checkbox" /> <span><strong>Warzywa i zielenina:</strong> 2 opakowania szpinaku baby, rukola, 2 pęczki natki pietruszki, koperek, bazylia, 2 bataty, 3 cukinie, 3 czerwone papryki, pomidorki koktajlowe, awokado, ugotowane buraki bio.</span></label>
+          <label class="check-item"><input type="checkbox" /> <span><strong>Zboża, kasze i strączki:</strong> Makaron pełnoziarnisty (500 g), czerwona soczewica (500 g), kasza pęczak/bulgur, kasza jaglana, kuskus pełnoziarnisty, płatki owsiane górskie, tortille pełnoziarniste, chleb żytni na zakwasie.</span></label>
+          <label class="check-item"><input type="checkbox" /> <span><strong>Mięso, ryby i jajka:</strong> Świeży filet z łososia (200 g), polędwiczka z dorsza (300 g), polędwiczka z indyka (500 g), wołowina gulaszowa (600 g do zamrażarki), jajka klasy A (10 szt.).</span></label>
+          <label class="check-item"><input type="checkbox" /> <span><strong>Nabiał (wyłącznie z mleka pasteryzowanego!):</strong> Serek ricotta/mascarpone, ser feta pasteryzowany, mozzarella w kulce, kefir / jogurt grecki, hummus klasyczny.</span></label>
+          <label class="check-item"><input type="checkbox" /> <span><strong>Zdrowe tłuszcze i spiżarnia:</strong> Oliwa extra virgin, masło migdałowe/orzechowe 100%, pestki dyni, orzechy włoskie, siemię lniane, daktyle suszone, mleczko kokosowe, 2x passata pomidorowa.</span></label>
+        </div>
+      </div>
+
+      <div class="fridge-poster">
+        <span class="badge">🖨️ Wydrukuj i powieś na lodówce w pierwszych tygodniach po porodzie</span>
+        <h2 style="margin: 4px 0 8px 0; color: #20071E;">Kochani Bliscy i Goście! Witamy w naszym domu z Maluszkiem 💛</h2>
+        <p style="font-size: 13.5px; margin-bottom: 10px;">
+          Bardzo cieszymy się z Waszych odwiedzin! Jeśli pytacie: <em>„Co możemy Wam przynieść w prezencie?”</em> — szuflady mamy już pełne ubranek, a największym wsparciem dla nas w pierwszych tygodniach połogu jest <strong>ciepłe, domowe jedzenie</strong>:
+        </p>
+        <ul style="font-size: 13.5px; margin: 0; padding-left: 20px;">
+          <li>🍲 <strong>Słoik domowego rosołu / bulionu lub zupy krem</strong> (pomidorowa, dyniowa, z soczewicy),</li>
+          <li>🥘 <strong>Porcja obiadu do podgrzania w 5 minut</strong> (gulasz z kaszą, pieczone mięso, pierogi, lasagne),</li>
+          <li>🫐 <strong>Umyte owoce gotowe do zjedzenia jedną ręką</strong> (borówki, maliny, banany) lub domowe ciasto owsiane,</li>
+          <li>☕ <strong>15 minut Waszej obecności</strong> (najlepiej po wcześniejszym SMS-ie, czy akurat nie odsypiamy nocy!).</li>
+        </ul>
+      </div>
     </div>
 
     <div class="footer">
       © HappyBirth.pl — Szkoła Rodzenia Online dla Dwojga · Materiał edukacyjny przygotowany przez KLARSOLUTIONS Sp. z o.o., ul. Śląska 14, 60-614 Poznań (KRS: 0001268396, NIP: 7812118273).
     </div>
   </div>
+
+  <script>
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      var target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function copyShoppingListForPartner() {
+      var text = "🛒 Lista zakupów dla Mamy (Obiady w 15 min HappyBirth):\n" +
+        "• Warzywa: 2x szpinak baby, rukola, natka pietruszki, koperek, 2 bataty, 3 cukinie, 3 czerwone papryki, pomidorki koktajlowe, awokado, ugotowane buraki\n" +
+        "• Zboża: makaron pełnoziarnisty, czerwona soczewica, kasza pęczak i jaglana, płatki owsiane górskie, tortille pełnoziarniste\n" +
+        "• Białko: świeży łosoś (200g), dorsz (300g), polędwiczka z indyka (500g), jajka 10 szt.\n" +
+        "• Nabiał (pasteryzowany): ricotta/mascarpone, feta, mozzarella, hummus, kefir\n" +
+        "• Inne: oliwa z oliwek, masło migdałowe/orzechowe, pestki dyni, orzechy włoskie, daktyle, mleczko kokosowe, 2x passata pomidorowa.";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          alert('Skopiowano listę zakupów! Wklej ją Partnerowi na WhatsApp lub Messenger.');
+        });
+      }
+    }
+  </script>
 </body>
 </html>

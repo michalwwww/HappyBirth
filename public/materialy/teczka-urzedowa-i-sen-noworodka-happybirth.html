@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Teczka Urzędowa Rodzica w 14 Dni po Porodzie + Przewodnik Okien Aktywności i Generator Szumu Snu (0–6 mies.) · HappyBirth.pl</title>
+  <style>
+    @page { size: A4; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #FBF8F4;
+      color: #1A1512;
+      margin: 0;
+      padding: 24px 14px;
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    body.night-mode {
+      background: #120618;
+      color: #FBF8F4;
+    }
+    .sheet {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #EAE3DB;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 12px 32px rgba(26, 21, 18, 0.06);
+    }
+    body.night-mode .sheet {
+      background: #1C0A24;
+      border-color: #3D164D;
+    }
+    .badge {
+      display: inline-block;
+      background: #E0F2FE;
+      color: #0369A1;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 0 0 8px 0;
+      color: #20071E;
+      line-height: 1.25;
+    }
+    body.night-mode h1 { color: #FBF8F4; }
+    .subtitle {
+      color: #544A44;
+      font-size: 14px;
+      margin: 0 0 20px 0;
+    }
+    body.night-mode .subtitle { color: #D7CCC3; }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #EAE3DB;
+    }
+    body.night-mode .toolbar { border-bottom-color: #3D164D; }
+    .btn {
+      background: #DA0271;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { background: #B8005F; }
+    .btn-secondary {
+      background: #FBF8F4;
+      color: #1A1512;
+      border: 1px solid #EAE3DB;
+    }
+    body.night-mode .btn-secondary {
+      background: #2B1037;
+      color: #FBF8F4;
+      border-color: #4A1D5E;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: #FBF8F4;
+      color: #544A44;
+      border: 1px solid #EAE3DB;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    body.night-mode .tab-btn {
+      background: #260E30;
+      color: #D7CCC3;
+      border-color: #3D164D;
+    }
+    .tab-btn.active {
+      background: #20071E;
+      color: #FCD705;
+      border-color: #20071E;
+    }
+    body.night-mode .tab-btn.active {
+      background: #DA0271;
+      color: #ffffff;
+      border-color: #FF4BA8;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .calc-box {
+      background: linear-gradient(135deg, #20071E 0%, #360B33 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .calc-box label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #FCD705;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .calc-box input[type="date"] {
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid #FF4BA8;
+      background: #ffffff;
+      color: #1A1512;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .step-card {
+      border: 1px solid #EAE3DB;
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      background: #FFFDFA;
+    }
+    body.night-mode .step-card {
+      background: #260E30;
+      border-color: #3D164D;
+    }
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .step-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #20071E;
+      margin: 0;
+    }
+    body.night-mode .step-title { color: #FBF8F4; }
+    .deadline-badge {
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .template-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      margin-top: 10px;
+      color: #1E293B;
+    }
+    body.night-mode .template-box {
+      background: #14071A;
+      border-color: #3D164D;
+      color: #E2E8F0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #EAE3DB;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    body.night-mode th, body.night-mode td { border-color: #3D164D; }
+    th {
+      background: #20071E;
+      color: #FCD705;
+      font-weight: 700;
+    }
+    .sound-box {
+      background: linear-gradient(135deg, #161B33 0%, #250A24 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 16px;
+    }
+    .sound-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .sound-btn {
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .sound-btn.playing {
+      background: #FCD705;
+      color: #1A1512;
+      border-color: #FCD705;
+    }
+    .footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid #EAE3DB;
+      font-size: 11.5px;
+      color: #867A72;
+    }
+    @media print {
+      body, body.night-mode { background: #fff !important; color: #000 !important; padding: 0; }
+      .sheet { box-shadow: none; border: none; padding: 8px; }
+      .toolbar, .tabs, .sound-box { display: none !important; }
+      .tab-panel { display: block !important; margin-bottom: 24px; }
+      .step-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <span class="badge">🎁 Prezent za 2. Polecenie · Teczka Urzędowa Rodzica + Sen Noworodka (0–6 mies.)</span>
+    <h1>Teczka Urzędowa Rodzica w 14 Dni po Porodzie + Przewodnik Okien Aktywności i Snu</h1>
+    <p class="subtitle">
+      Interaktywny kalkulator terminów urzędowych (mObywatel / USC / PESEL / 800+ / ZUS / Urlop Macierzyński i Ojcowski), gotowe wzory wniosków do pracodawcy oraz tabela okien czuwania (Wake Windows) z wbudowanym generatorem szumu bez reklam.
+    </p>
+
+    <div class="toolbar">
+      <button class="btn" onclick="window.print()">🖨️ Zapisz jako PDF / Wydrukuj Teczkę (A4)</button>
+      <button class="btn btn-secondary" onclick="document.body.classList.toggle('night-mode')">🌙 Tryb nocny</button>
+      <a class="btn btn-secondary" href="/strefa">← Wróć do Strefy Kursantki</a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab-urzedy', this)">🏛️ 1. Oś Czasu Formalności po Porodzie (Kalkulator Dat)</button>
+      <button class="tab-btn" onclick="switchTab('tab-wnioski', this)">📄 2. Gotowe Wnioski Urlopowe do Pracodawcy (Kopiuj/Drukuj)</button>
+      <button class="tab-btn" onclick="switchTab('tab-sen', this)">🌙 3. Tabela Okien Aktywności Snu (0–6 mies.) + Szum Offline</button>
+    </div>
+
+    <!-- ZAKŁADKA 1: FORMALNOŚCI I KALKULATOR DAT -->
+    <div id="tab-urzedy" class="tab-panel active">
+      <div class="calc-box">
+        <div>
+          <label for="birth-date-input">📅 Wpisz datę urodzenia maluszka (lub termin porodu):</label>
+          <span style="font-size: 13px; color: #EAD5E5;">System automatycznie wyliczy wszystkie ustawowe terminy dla mamy i taty:</span>
+        </div>
+        <input type="date" id="birth-date-input" onchange="recalculateDeadlines()" />
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <h3 class="step-title">Krok 1: Zgłoszenie do położnej POZ i pierwsza wizyta patronażowa</h3>
+          <span class="deadline-badge" id="dl-step1">Termin: W dniu wypisu ze szpitala (wizyta w 48h)</span>
+        </div>
+        <p style="font-size: 13.5px; margin: 0;">
+          <strong>Jak załatwić z kanapy:</strong> Szpital wysyła elektroniczne zawiadomienie o porodzie do wybranej przez Ciebie położnej POZ. Zadzwoń lub wyślij SMS do swojej położnej w dniu wypisu — pierwsza wizyta patronażowa w domu odbywa się w ciągu <strong>48 godzin od opuszczenia szpitala</strong> (minimum 4–6 bezpłatnych wizyt na NFZ w pierwszych 6 tygodniach życia dziecka).
+        </p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <h3 class="step-title">Krok 2: Elektroniczna rejestracja urodzenia w USC + nadanie PESEL i meldunku (gov.pl / mObywatel)</h3>
+          <span class="deadline-badge" id="dl-step2">Ustawowy limit: 21 dni od wystawienia karty urodzenia</span>
+        </div>
+        <p style="font-size: 13.5px; margin: 0;">
+          <strong>Jak załatwić w 8 minut bez wizyty w urzędzie:</strong> Szpital ma 3 dni robocze na przesłanie Karty Urodzenia do Urzędu Stanu Cywilnego. Następnie logujesz się Profilem Zaufanym lub aplikacją mObywatel na <code>gov.pl -> Zgłoś urodzenie dziecka</code>. Podczas jednego formularza: wybierasz imię/imiona, system automatycznie nadaje <strong>numer PESEL</strong>, melduje dziecko pod adresem rodziców i przesyła elektroniczny Odpis Aktu Urodzenia na Twoją skrzynkę ePUAP / mObywatel.
+        </p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <h3 class="step-title">Krok 3: Zgłoszenie dziecka do ubezpieczenia zdrowotnego NFZ (druk ZUS ZCNA)</h3>
+          <span class="deadline-badge" id="dl-step3">Ustawowy limit: 7 dni od otrzymania numeru PESEL</span>
+        </div>
+        <p style="font-size: 13.5px; margin: 0;">
+          <strong>Kto zgłasza:</strong> Jeden z pracujących rodziców (mama lub tata) przekazuje do swojego działu kadr/HR (lub w ZUS PUE przy działalności B2B) numer PESEL dziecka, aby zgłosić je jako członka rodziny na formularzu <strong>ZUS ZCNA</strong> (jest to całkowicie bezpłatne i nie zwiększa składki zdrowotnej).
+        </p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <h3 class="step-title">Krok 4: Wniosek o urlop macierzyński (20 tyg.) i rodzicielski (32 tyg.) u pracodawcy (81,5%)</h3>
+          <span class="deadline-badge" id="dl-step4">Ustawowy limit: 21 dni od dnia porodu (dla stawki 81,5% przez rok)</span>
+        </div>
+        <p style="font-size: 13.5px; margin: 0;">
+          <strong>Kluczowy termin finansowy:</strong> Jeśli chcesz otrzymywać uśredniony zasiłek macierzyński w wysokości <strong>81,5% podstawy wymiaru przez pełne 52 tygodnie (rok)</strong>, tzw. „długi wniosek” (art. 179<sup>1</sup> KP) należy złożyć u pracodawcy lub w ZUS nie później niż <strong>w ciągu 21 dni od porodu</strong>. Do wniosku dołączasz odpis aktu urodzenia.
+        </p>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <h3 class="step-title">Krok 5: Wniosek o świadczenie wychowawcze „Rodzina 800+” oraz Dobry Start / Aktywny Rodzic</h3>
+          <span class="deadline-badge" id="dl-step5">Ustawowy limit: 3 miesiące od porodu (z pełnym wyrównaniem!)</span>
+        </div>
+        <p style="font-size: 13.5px; margin: 0;">
+          <strong>Jak załatwić w 3 minuty w aplikacji banku:</strong> Wniosek o <strong>800 zł miesięcznie</strong> (bez progu dochodowego) złożysz najszybciej w swojej bankowości elektronicznej (PKO BP, ING, mBank, Santander, Pekao, Millennium) lub w aplikacji <strong>mZUS</strong> zaraz po otrzymaniu numeru PESEL. Złożenie wniosku w ciągu 3 miesięcy od urodzenia gwarantuje wypłatę z wyrównaniem od dnia narodzin!
+        </p>
+      </div>
+    </div>
+
+    <!-- ZAKŁADKA 2: GOTOWE WNIOSKI DO PRACODAWCY -->
+    <div id="tab-wnioski" class="tab-panel">
+      <div class="step-card">
+        <div class="step-header">
+          <h3 class="step-title">1. Wniosek Mamy o zasiłek macierzyński (81,5%) za okres urlopu macierzyńskiego i rodzicielskiego</h3>
+          <button class="btn" onclick="copyTemplate('tpl-macierzynski')">📋 Kopiuj wzór wniosku</button>
+        </div>
+        <div id="tpl-macierzynski" class="template-box">Miejscowość i data: ................................................
+Imię i nazwisko pracownicy: ................................................
+Adres: .....................................................................
+
+Do Pracodawcy: .............................................................
+
+WNIOSEK O UDZIELENIE URLOPU MACIERZYŃSKIEGO I RODZICIELSKIEGO
+ORAZ WYPŁATĘ ZASIŁKU MACIERZYŃSKIEGO W WYSOKOŚCI 81,5%
+
+W związku z urodzeniem w dniu ........................ dziecka: ................................................ (PESEL: ..............................), wnoszę o:
+1) udzielenie przysługującego mi urlopu macierzyńskiego w wymiarze 20 tygodni (140 dni) od dnia porodu,
+2) udzielenie bezpośrednio po urlopie macierzyńskim urlopu rodzicielskiego w wymiarze 32 tygodni (zgodnie z art. 182[1a] Kodeksu pracy),
+3) wypłatę zasiłku macierzyńskiego za cały okres odpowiadający okresowi urlopu macierzyńskiego i urlopu rodzicielskiego w ujednoliconej wysokości 81,5% podstawy wymiaru zasiłku (w terminie 21 dni od porodu).
+
+Załącznik: Odpis skrócony aktu urodzenia dziecka.
+
+................................................
+(podpis pracownicy)</div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-header">
+          <h3 class="step-title">2. Wniosek Taty o udzielenie urlopu ojcowskiego (14 dni kalendarzowych — płatne 100%)</h3>
+          <button class="btn" onclick="copyTemplate('tpl-ojcowski')">📋 Kopiuj wzór dla Taty</button>
+        </div>
+        <p style="font-size: 12.5px; color: #544A44; margin: 4px 0;">
+          💡 Wskazówka: Tata składa wniosek najpóźniej na 7 dni przed rozpoczęciem urlopu ojcowskiego (pracodawca ma obowiązek go uwzględnić). Urlop przysługuje do ukończenia przez dziecko 12. miesiąca życia.
+        </p>
+        <div id="tpl-ojcowski" class="template-box">Miejscowość i data: ................................................
+Imię i nazwisko pracownika (Ojca): .........................................
+
+Do Pracodawcy: .............................................................
+
+WNIOSEK O UDZIELENIE URLOPU OJCOWSKIEGO (ART. 182[3] KODEKSU PRACY)
+
+Na podstawie art. 182[3] Kodeksu pracy wnoszę o udzielenie mi urlopu ojcowskiego w wymiarze ............... dni (maksymalnie 14 dni kalendarzowych) w okresie od dnia ........................ r. do dnia ........................ r. na moje dziecko: ................................................, urodzone dnia ........................ r. (PESEL: ..............................).
+
+Jednocześnie oświadczam, że dotychczas nie korzystałem / korzystałem w wymiarze ...... dni z urlopu ojcowskiego na ww. dziecko.
+
+Załącznik: Odpis skrócony aktu urodzenia dziecka.
+
+................................................
+(podpis pracownika)</div>
+      </div>
+    </div>
+
+    <!-- ZAKŁADKA 3: OKNA AKTYWNOŚCI I GENERATOR SZUMU -->
+    <div id="tab-sen" class="tab-panel">
+      <h3 style="margin-top: 0; color: #20071E;">🕰️ Tabela Okien Aktywności (Wake Windows) w Pierwszym Półroczu (0–6 miesięcy)</h3>
+      <p style="font-size: 13.5px; color: #544A44;">
+        Najczęstszą przyczyną trudności z uśpieniem niemowlęcia i wieczornego niepokoju jest <strong>przemęczenie (zbyt długie okno czuwania)</strong>, które powoduje wyrzut kortyzolu i adrenaliny. Obserwuj pierwsze sygnały senności (odwracanie wzroku, zaczerwienione brwi, spokojniejsze ruchy) zanim pojawi się płacz:
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Wiek Maluszka</th>
+            <th>Optymalny Czas Czuwania (Wake Window)</th>
+            <th>Liczba Drzemek w Dzień</th>
+            <th>Łączny Sen Dobowy (Orientacyjnie)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>0 – 4 tygodnie (Noworodek)</strong></td>
+            <td><strong>35 – 60 minut</strong> (wliczając czas karmienia i przewijania!)</td>
+            <td>5 – 7 drzemek (nieregularne)</td>
+            <td>15 – 18 godzin / dobę</td>
+          </tr>
+          <tr>
+            <td><strong>1 – 2 miesiące</strong></td>
+            <td><strong>60 – 90 minut</strong></td>
+            <td>4 – 5 drzemek</td>
+            <td>14 – 16 godzin / dobę</td>
+          </tr>
+          <tr>
+            <td><strong>3 – 4 miesiące</strong></td>
+            <td><strong>75 – 120 minut</strong> (najkrótsze rano, najdłuższe przed snem nocnym)</td>
+            <td>3 – 4 drzemki</td>
+            <td>14 – 15 godzin / dobę</td>
+          </tr>
+          <tr>
+            <td><strong>5 – 6 miesięcy</strong></td>
+            <td><strong>2 – 2,5 godziny</strong></td>
+            <td>3 drzemki</td>
+            <td>13 – 14,5 godziny / dobę</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sound-box">
+        <span class="badge" style="background: rgba(252,215,5,0.2); color: #FCD705;">🔊 Generator Szumu Snu (Web Audio API · 0 Reklam · Działa Offline)</span>
+        <h3 style="margin: 4px 0 6px 0; color: #ffffff;">Ciepły Różowy i Brązowy Szum (Częstotliwości Brzucha Mamy)</h3>
+        <p style="font-size: 13px; color: #EAD5E5; margin: 0;">
+          W przeciwieństwie do YouTube, ten generator nie przerywa snu dziecka głośną reklamą i używa miękkich niskich częstotliwości (Pink/Brown Noise). <strong>Zasada higieny słuchu:</strong> Połóż telefon minimum 2 metry od główki dziecka i ustaw głośność na umiarkowanym poziomie (maks. 50 dB — poziom cichej rozmowy lub deszczu za oknem).
+        </p>
+        <div class="sound-controls">
+          <button id="btn-pink" class="sound-btn" onclick="toggleSoothingNoise('pink')">🌊 Włącz Różowy Szum (Wody Płodowe)</button>
+          <button id="btn-brown" class="sound-btn" onclick="toggleSoothingNoise('brown')">🌧️ Włącz Głęboki Brązowy Szum (Ulewa / Niskie Tony)</button>
+          <button class="sound-btn" onclick="stopSoothingNoise()">⏹️ Zatrzymaj dźwięk</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      © HappyBirth.pl — Szkoła Rodzenia Online dla Dwojga · Materiał edukacyjny i informacyjny przygotowany przez KLARSOLUTIONS Sp. z o.o., ul. Śląska 14, 60-614 Poznań (KRS: 0001268396, NIP: 7812118273).
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+      document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+      var target = document.getElementById(tabId);
+      if (target) target.classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+    }
+
+    function addDays(baseDate, days) {
+      var d = new Date(baseDate.getTime());
+      d.setDate(d.getDate() + days);
+      return d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function recalculateDeadlines() {
+      var val = document.getElementById('birth-date-input').value;
+      if (!val) return;
+      var birth = new Date(val + 'T12:00:00');
+      if (isNaN(birth.getTime())) return;
+
+      document.getElementById('dl-step1').textContent = 'Wizyta położnej POZ: ok. ' + addDays(birth, 4);
+      document.getElementById('dl-step2').textContent = 'Rejestracja USC / PESEL do: ' + addDays(birth, 21);
+      document.getElementById('dl-step3').textContent = 'Zgłoszenie ZUS ZCNA do: ' + addDays(birth, 14);
+      document.getElementById('dl-step4').textContent = 'Wniosek 81,5% u pracodawcy do: ' + addDays(birth, 21);
+      document.getElementById('dl-step5').textContent = 'Wniosek 800+ (z wyrównaniem) do: ' + addDays(birth, 90);
+    }
+
+    function copyTemplate(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.textContent).then(function() {
+          alert('Skopiowano treść wniosku! Możesz wkleić go do Worda, Google Docs lub wiadomości e-mail do działu kadr.');
+        });
+      }
+    }
+
+    var audioCtx = null;
+    var noiseNode = null;
+    var gainNode = null;
+    var activeType = null;
+
+    function stopSoothingNoise() {
+      if (noiseNode) {
+        try { noiseNode.disconnect(); } catch (e) {}
+        noiseNode = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
+      activeType = null;
+      document.getElementById('btn-pink').classList.remove('playing');
+      document.getElementById('btn-brown').classList.remove('playing');
+    }
+
+    function toggleSoothingNoise(type) {
+      if (activeType === type) {
+        stopSoothingNoise();
+        return;
+      }
+      stopSoothingNoise();
+      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = new AudioContextClass();
+      var bufferSize = 2 * audioCtx.sampleRate;
+      var noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      var output = noiseBuffer.getChannelData(0);
+
+      if (type === 'brown') {
+        var lastOut = 0.0;
+        for (var i = 0; i < bufferSize; i++) {
+          var white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 2.5;
+        }
+      } else {
+        var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (var j = 0; j < bufferSize; j++) {
+          var w = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + w * 0.0555179;
+          b1 = 0.99332 * b1 + w * 0.0750759;
+          b2 = 0.96900 * b2 + w * 0.1538520;
+          b3 = 0.86650 * b3 + w * 0.3104856;
+          b4 = 0.55000 * b4 + w * 0.5329522;
+          b5 = -0.7616 * b5 - w * 0.0168980;
+          output[j] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.04;
+          b6 = w * 0.115926;
+        }
+      }
+
+      noiseNode = audioCtx.createBufferSource();
+      noiseNode.buffer = noiseBuffer;
+      noiseNode.loop = true;
+      gainNode = audioCtx.createGain();
+      gainNode.gain.value = 0.35;
+      noiseNode.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      noiseNode.start(0);
+      activeType = type;
+
+      if (type === 'pink') document.getElementById('btn-pink').classList.add('playing');
+      if (type === 'brown') document.getElementById('btn-brown').classList.add('playing');
+    }
+  </script>
+</body>
+</html>

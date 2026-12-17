@@ -3,6 +3,7 @@ import './globals.css';
 import './site.css';
 import './palety.css';
 import { CookieBanner } from '@/components/cookie-banner';
+import { PublicMetaPixel } from '@/components/public-meta-pixel';
 import { I18nProvider } from '@/lib/i18n';
 import { AccessibilityToolbar } from '@/components/accessibility-toolbar';
 import { LogoSprite } from '@/components/site/logo';
@@ -117,6 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <I18nProvider>
           {children}
           <CookieBanner />
+          <PublicMetaPixel />
           <AccessibilityToolbar />
         </I18nProvider>
       </body>

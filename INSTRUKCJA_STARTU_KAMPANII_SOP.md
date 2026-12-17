@@ -65,10 +65,11 @@ Pamiętaj o złotej zasadzie: **Zero powiązań z zadłużonym kontem.** Meta po
 
 ## CZĘŚĆ 3: Gdzie wkleić klucze w projekcie HappyBirth?
 
-Otwórz plik `.env.local` w katalogu `d:\Antygravity2.0\HappyBirth\.env.local` i uzupełnij:
+Otwórz plik `.env.local` (oraz zmienne środowiskowe projektu `happybirth` w **Cloudflare Pages → Settings → Environment variables**):
 
 ```env
-# Meta Ads Server-Side Tracking (Conversions API - CAPI)
+# Meta Ads Public Pixel (Consent-Gated na happybirth.pl) & Server-Side Conversions API (CAPI)
+NEXT_PUBLIC_META_PIXEL_ID=twoj_pixel_id_tutaj
 META_PIXEL_ID=twoj_pixel_id_tutaj
 META_CAPI_ACCESS_TOKEN=twoj_wygenerowany_token_eaag_tutaj
 META_AD_ACCOUNT_ID=act_twoj_identyfikator_konta_tutaj
@@ -98,7 +99,7 @@ Nie puszczamy pustego konta na wielki budżet. Zaczynamy od 3 małych, precyzyjn
   - **Advantage Audience Expansion: WYŁĄCZONE (Odznaczone!)**.
 * **Kreacja:**
   - Format: Pojedyncza grafika lub krótkie wideo z podglądem arkusza PDF.
-  - Nagłówek: **Oficjalny Szablon Planu Porodu PDF (Standard MZ 2024)**
+  - Nagłówek: **Oficjalny Szablon Planu Porodu PDF (Standard MZ 2026 — Dz.U. 2025 poz. 1525)**
   - Tekst główny (Copy):
     > *Zgodnie ze Standardem Opieki Okołoporodowej w Polsce masz prawo przedstawić w szpitalu swoje świadome preferencje. Wygenerujcie z partnerem czytelny, jednostronicowy Plan Porodu w 3 minuty i weźcie ze sobą na izbę przyjęć. Pobierz bezpłatny wzór PDF do druku.*
   - URL docelowy: `https://happybirth.pl/plan-porodu`
@@ -119,7 +120,7 @@ Nie puszczamy pustego konta na wielki budżet. Zaczynamy od 3 małych, precyzyjn
 * **Kreacja:**
   - Format: Wideo pionowe Reels (9:16) — 20–30 sekund wycięte z lekcji z fizjoterapeutką / położną pokazującą chwyty masażu kości krzyżowej.
   - Hook (Pierwsze 3 sekundy wideo): *„3 chwyty masażu pleców dla partnera, które uśmierzają skurcze porodowe.”*
-  - Nagłówek: **52 lekcje wideo 4K dla dwojga · Dostęp na 12 miesięcy**
+  - Nagłówek: **52 lekcje wideo 4K dla dwojga · Dostęp na 18 miesięcy**
   - Tekst główny (Copy):
     > *Nie stój bezradnie na porodówce. W HappyBirth uczymy partnera konkretnych zadań: jak masować lędźwie, jak wspierać oddechem i jak zadbać o mamę w pierwszych dobach w domu. Oglądacie we dwoje na kanapie w telefonie lub na TV. Dołącz do kursu z gwarancją spokoju.*
   - URL docelowy: `https://happybirth.pl/#cena?utm_source=meta&utm_medium=cpc&utm_campaign=partner_masaz&utm_content=reels_chwyty`
@@ -136,7 +137,7 @@ Nie puszczamy pustego konta na wielki budżet. Zaczynamy od 3 małych, precyzyjn
 * **Kreacja:**
   - Format: Karuzela 3-kartowa (Dwa Światy).
   - Karta 1: *Szkoła stacjonarna: korki po pracy, sztywne godziny, brak wiedzy o połogu.*
-  - Karta 2: *HappyBirth: na kanapie przy herbacie we dwoje, 52 lekcje 4K, dostęp przez 12 msc po porodzie.*
+  - Karta 2: *HappyBirth: na kanapie przy herbacie we dwoje, 52 lekcje 4K, dostęp przez 18 miesięcy (od ciąży po 1. rok dziecka).*
   - Karta 3: *W cenie: Licznik skurczów SOS + Plan Porodu + Strefa dla Taty.*
   - Nagłówek: **Spokojny poród we własnym rytmie · 489 zł dla dwojga**
   - URL docelowy: `https://happybirth.pl/#cena?utm_source=meta&utm_medium=cpc&utm_campaign=karuzela_porownanie`

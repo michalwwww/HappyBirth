@@ -31,6 +31,7 @@ export function CookieBanner() {
       if (level === 'essential') {
         document.cookie = `hb_aff_ref=; Max-Age=0; Path=/; SameSite=Lax${secureFlag}`;
       }
+      window.dispatchEvent(new CustomEvent('hb-cookie-consent', { detail: level }));
     } catch {
       // ignore
     }
