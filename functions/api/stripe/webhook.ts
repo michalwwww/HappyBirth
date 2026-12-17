@@ -1,5 +1,5 @@
 import { generateMotherReferralCode } from '../../../lib/brand-codes';
-import { escapeHtml, timingSafeEqualHex } from '../../_shared/session';
+import { escapeHtml, timingSafeEqualHex, sha256HexEdge } from '../../_shared/session';
 
 interface Env {
   DB?: any;
@@ -7,6 +7,8 @@ interface Env {
   STRIPE_WEBHOOK_SECRET?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
+  META_PIXEL_ID?: string;
+  META_CAPI_ACCESS_TOKEN?: string;
 }
 
 const CHECKBOX_2_ART38_WAIVER_TEXT =
@@ -277,21 +279,55 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
           await cancelScheduledCrmEmailsEdge(env.DB, customerEmail, env.RESEND_API_KEY);
         }
 
-        // 5. [C4] Jeśli użyto kodu polecającego innej kursantki (MAMA-XXXX) -> natychmiast odblokuj jej e-book PDF (tylko dla kursu głównego i nigdy dla testów)
+        // 5. [C4] Jeśli użyto kodu polecającego innej kursantki (MAMA-XXXX) -> idempotentne odblokowanie 3-stopniowych prezentów (tylko dla kursu głównego i nigdy dla testów)
         if (!isDiagnosticTest && !isOnlyOrderBump && promoCode.startsWith('MAMA-')) {
           const referrerUser = await env.DB.prepare(
-            'SELECT id, email FROM users WHERE referral_code = ?'
+            'SELECT id, email FROM users WHERE UPPER(referral_code) = ?'
           )
             .bind(promoCode)
             .first();
           if (referrerUser?.id && String(referrerUser.email || '').toLowerCase() !== customerEmail) {
-            await env.DB.prepare(
-              `INSERT OR IGNORE INTO student_referrals (
-                 id, referrer_user_id, referrer_code, referred_email, stripe_session_id, reward_unlocked
-               ) VALUES (?, ?, ?, ?, ?, 1)`
+            const existingReferral = await env.DB.prepare(
+              'SELECT id FROM student_referrals WHERE stripe_session_id = ? LIMIT 1'
             )
-              .bind(crypto.randomUUID(), referrerUser.id, promoCode, customerEmail, sessionId)
-              .run();
+              .bind(sessionId)
+              .first();
+
+            if (!existingReferral?.id) {
+              await env.DB.prepare(
+                `INSERT INTO student_referrals (
+                   id, referrer_user_id, referrer_code, referred_email, stripe_session_id, reward_unlocked
+                 ) VALUES (?, ?, ?, ?, ?, 1)`
+              )
+                .bind(crypto.randomUUID(), referrerUser.id, promoCode, customerEmail, sessionId)
+                .run();
+
+              // Próg 1 Bonus Hybrydowy: automatyczne odblokowanie Pakietu Kart dla Taty (49 zł) dla mamy polecającej
+              await env.DB.prepare(
+                'UPDATE enrollments SET order_bump_included = 1 WHERE user_id = ?'
+              )
+                .bind(referrerUser.id)
+                .run();
+
+              // Próg 3 Bonus VIP: jednorazowe przedłużenie dostępu do kursu o +6 miesięcy (+182 dni)
+              const totalRefsRow = await env.DB.prepare(
+                `SELECT COUNT(*) AS cnt
+                 FROM student_referrals
+                 WHERE (referrer_user_id = ? OR UPPER(referrer_code) = ?) AND reward_unlocked = 1`
+              )
+                .bind(referrerUser.id, promoCode)
+                .first();
+
+              if (Number(totalRefsRow?.cnt || 0) === 3) {
+                await env.DB.prepare(
+                  `UPDATE enrollments
+                   SET expires_at = datetime(COALESCE(expires_at, datetime('now', '+548 days')), '+182 days')
+                   WHERE user_id = ? AND status = 'active'`
+                )
+                  .bind(referrerUser.id)
+                  .run();
+              }
+            }
           }
         }
 
@@ -424,6 +460,51 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
               `,
             }),
           }).catch(() => {});
+        }
+
+        // 8. [E5] Server-Side Conversions API (Meta CAPI Dispatcher — zero danych medycznych/ciążowych, pomijane dla testów i 0 PLN)
+        const metaPixelId = (env.META_PIXEL_ID || '').trim();
+        const metaToken = (env.META_CAPI_ACCESS_TOKEN || '').trim();
+        if (metaPixelId && metaToken && /^\d{8,25}$/.test(metaPixelId) && !isDiagnosticTest && amountTotal > 0) {
+          try {
+            const hashedEmail = await sha256HexEdge(customerEmail);
+            const eventTime = Math.floor(Date.now() / 1000);
+            const fbclid = String(metadata.fbclid || '').trim();
+            const capiPayload = {
+              data: [
+                {
+                  event_name: 'Purchase',
+                  event_time: eventTime,
+                  event_id: sessionId,
+                  event_source_url: 'https://happybirth.pl/',
+                  action_source: 'website',
+                  user_data: {
+                    em: [hashedEmail],
+                    ...(buyerIp && buyerIp !== '0.0.0.0' ? { client_ip_address: buyerIp } : {}),
+                    ...(fbclid ? { fbc: `fb.1.${eventTime}.${fbclid}` } : {}),
+                  },
+                  custom_data: {
+                    currency: sessionCurrency,
+                    value: amountTotal / 100,
+                    content_name: 'HappyBirth - Edukacyjny Kurs Online VOD (18 mies.)',
+                    content_type: 'product',
+                    content_ids: ['kurs-glowny-happybirth'],
+                  },
+                },
+              ],
+            };
+
+            await fetch(
+              `https://graph.facebook.com/v19.0/${encodeURIComponent(metaPixelId)}/events?access_token=${encodeURIComponent(metaToken)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(capiPayload),
+              }
+            ).catch(() => {});
+          } catch {
+            // Nie blokujemy odpowiedzi webhooka przy błędzie CAPI
+          }
         }
       } catch (dbErr) {
         console.error('CRITICAL: Błąd zapisu webhooka Stripe w D1:', dbErr);

@@ -181,32 +181,42 @@ export async function onRequest(context: PagesContext): Promise<Response> {
       }
     }
 
-    if (lowerMatPath === '/materialy/szybkie-i-odzywcze-obiady-15-min-happybirth.html') {
+    if (
+      lowerMatPath === '/materialy/szybkie-i-odzywcze-obiady-15-min-happybirth.html' ||
+      lowerMatPath === '/materialy/teczka-urzedowa-i-sen-noworodka-happybirth.html' ||
+      lowerMatPath === '/materialy/atlas-rozszerzania-diety-100-produktow-happybirth.html'
+    ) {
       const session = await getEdgeSession(context.request, context.env);
-      let unlocked = false;
+      let isTeam = false;
+      let referralCount = 0;
+
       if (session?.email) {
         const cleanEmail = session.email.trim().toLowerCase();
         if (isTeamWhitelistedEmail(cleanEmail)) {
-          unlocked = true;
+          isTeam = true;
         } else if (context.env.DB) {
           try {
-            const refRow = await context.env.DB.prepare(
-              `SELECT sr.id
+            const countRow = await context.env.DB.prepare(
+              `SELECT COUNT(*) AS cnt
                FROM student_referrals sr
                LEFT JOIN users u ON u.id = sr.referrer_user_id
                WHERE (sr.referrer_user_id = ? OR LOWER(u.email) = ?)
-                 AND sr.reward_unlocked = 1
-               LIMIT 1`
+                 AND sr.reward_unlocked = 1`
             )
               .bind(session.userId, cleanEmail)
               .first();
-            unlocked = Boolean(refRow?.id);
+            referralCount = Number(countRow?.cnt || 0);
           } catch {
-            unlocked = false;
+            referralCount = 0;
           }
         }
       }
-      if (!unlocked) {
+
+      if (
+        lowerMatPath === '/materialy/szybkie-i-odzywcze-obiady-15-min-happybirth.html' &&
+        !isTeam &&
+        referralCount < 1
+      ) {
         return withSecurityAndTrackingHeaders(
           new Response(null, {
             status: 302,
@@ -215,6 +225,46 @@ export async function onRequest(context: PagesContext): Promise<Response> {
               'Cache-Control': 'no-store',
             },
           }),
+          { noIndex: true, allowAffiliateCookie: false }
+        );
+      }
+
+      if (
+        lowerMatPath === '/materialy/teczka-urzedowa-i-sen-noworodka-happybirth.html' &&
+        !isTeam &&
+        referralCount < 2
+      ) {
+        return withSecurityAndTrackingHeaders(
+          new Response(
+            `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"/><meta name="robots" content="noindex,nofollow"/><title>Próg 2 Programu Poleceń · HappyBirth.pl</title></head><body style="font-family:sans-serif;background:#FBF8F4;color:#1A1512;padding:48px 20px;text-align:center;"><h2>Interaktywna Teczka Urzędowa i Przewodnik Snu Noworodka</h2><p style="color:#544A44;max-width:500px;margin:12px auto 24px;">Ten pakiet odblokowuje się automatycznie po <strong>2 skutecznych poleceniach kursu</strong> Twoim kodem MAMA w Strefie Kursantki.</p><a href="https://strefa.happybirth.pl/#polec-kolezance" style="display:inline-block;background:#DA0271;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold;">Przejdź do Boksu Poleceń →</a></body></html>`,
+            {
+              status: 403,
+              headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Cache-Control': 'no-store',
+              },
+            }
+          ),
+          { noIndex: true, allowAffiliateCookie: false }
+        );
+      }
+
+      if (
+        lowerMatPath === '/materialy/atlas-rozszerzania-diety-100-produktow-happybirth.html' &&
+        !isTeam &&
+        referralCount < 3
+      ) {
+        return withSecurityAndTrackingHeaders(
+          new Response(
+            `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"/><meta name="robots" content="noindex,nofollow"/><title>Próg 3 Programu Poleceń · HappyBirth.pl</title></head><body style="font-family:sans-serif;background:#FBF8F4;color:#1A1512;padding:48px 20px;text-align:center;"><h2>Wielki Atlas Rozszerzania Diety BLW (100 Pierwszych Smaków)</h2><p style="color:#544A44;max-width:500px;margin:12px auto 24px;">Ten pakiet VIP odblokowuje się automatycznie po <strong>3 skutecznych poleceniach kursu</strong> Twoim kodem MAMA w Strefie Kursantki.</p><a href="https://strefa.happybirth.pl/#polec-kolezance" style="display:inline-block;background:#DA0271;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold;">Przejdź do Boksu Poleceń →</a></body></html>`,
+            {
+              status: 403,
+              headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Cache-Control': 'no-store',
+              },
+            }
+          ),
           { noIndex: true, allowAffiliateCookie: false }
         );
       }

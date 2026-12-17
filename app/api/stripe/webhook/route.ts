@@ -181,20 +181,43 @@ export async function POST(req: NextRequest) {
           } catch {}
         }
 
-        // 4. [C4] Obsługa Boksu Poleceń Koleżeńskich (Kod MAMA-XXXX) -> Natychmiastowe odblokowanie Prezentu PDF (tylko dla kursu głównego i nigdy dla testów)
+        // 4. [C4] Obsługa Boksu Poleceń Koleżeńskich (Kod MAMA-XXXX) -> Idempotentne odblokowanie 3-stopniowych prezentów (tylko dla kursu głównego i nigdy dla testów)
         if (!isDiagnosticTest && !isOnlyOrderBump && promoCode.startsWith('MAMA-')) {
           const referrerUser = await d1First<{ id: string; email: string }>(
-            'SELECT id, email FROM users WHERE referral_code = ?',
+            'SELECT id, email FROM users WHERE UPPER(referral_code) = ?',
             [promoCode]
           );
           if (referrerUser && referrerUser.email.toLowerCase() !== customerEmail) {
-            await d1Run(
-              `INSERT INTO student_referrals (id, referrer_user_id, referrer_code, referred_email, stripe_session_id, reward_unlocked, reward_slug)
-               VALUES (?, ?, ?, ?, ?, 1, 'ebook-obiady-15min-pdf')
-               ON CONFLICT(stripe_session_id) DO NOTHING`,
-              [crypto.randomUUID(), referrerUser.id, promoCode, customerEmail, session.id]
+            const existingReferral = await d1First<{ id: string }>(
+              'SELECT id FROM student_referrals WHERE stripe_session_id = ? LIMIT 1',
+              [session.id]
             );
-            console.log(`🎁 [C4 Prezent za Polecenie] Odblokowano natychmiast e-book z przepisami dla kodu: ${promoCode}`);
+            if (!existingReferral?.id) {
+              await d1Run(
+                `INSERT INTO student_referrals (id, referrer_user_id, referrer_code, referred_email, stripe_session_id, reward_unlocked, reward_slug)
+                 VALUES (?, ?, ?, ?, ?, 1, 'ebook-obiady-15min-pdf')`,
+                [crypto.randomUUID(), referrerUser.id, promoCode, customerEmail, session.id]
+              );
+
+              // Próg 1 Bonus Hybrydowy: automatycznie odblokuj Pakiet Kart dla Taty (wartość 49 zł)
+              await d1Run('UPDATE enrollments SET order_bump_included = 1 WHERE user_id = ?', [referrerUser.id]);
+
+              // Próg 3 Bonus VIP: jednorazowe przedłużenie dostępu o +6 miesięcy (+182 dni)
+              const totalRefsRow = await d1First<{ cnt: number }>(
+                `SELECT COUNT(*) AS cnt
+                 FROM student_referrals
+                 WHERE (referrer_user_id = ? OR UPPER(referrer_code) = ?) AND reward_unlocked = 1`,
+                [referrerUser.id, promoCode]
+              );
+              if (Number(totalRefsRow?.cnt || 0) === 3) {
+                await d1Run(
+                  `UPDATE enrollments
+                   SET expires_at = datetime(COALESCE(expires_at, datetime('now', '+548 days')), '+182 days')
+                   WHERE user_id = ? AND status = 'active'`,
+                  [referrerUser.id]
+                );
+              }
+            }
           }
         }
 
@@ -312,11 +335,11 @@ export async function POST(req: NextRequest) {
           });
         }
 
-        // 8. [E5] Server-Side Conversions API (Meta CAPI Dispatcher — zero danych medycznych/ciążowych)
-        const metaPixelId = process.env.META_PIXEL_ID;
-        const metaToken = process.env.META_CAPI_ACCESS_TOKEN;
+        // 8. [E5] Server-Side Conversions API (Meta CAPI Dispatcher — zero danych medycznych/ciążowych, pomijane dla testów i 0 PLN)
+        const metaPixelId = (process.env.META_PIXEL_ID || '').trim();
+        const metaToken = (process.env.META_CAPI_ACCESS_TOKEN || '').trim();
 
-        if (metaPixelId && metaToken) {
+        if (metaPixelId && metaToken && /^\d{8,25}$/.test(metaPixelId) && !isDiagnosticTest && amountTotalGrosze > 0) {
           try {
             const hashedEmail = crypto.createHash('sha256').update(customerEmail).digest('hex');
             const eventTime = Math.floor(Date.now() / 1000);

@@ -96,6 +96,22 @@ export function middleware(request: NextRequest) {
     if (lowerMatPath === '/materialy/szybkie-i-odzywcze-obiady-15-min-happybirth.html' && !hasSessionCookie) {
       return NextResponse.redirect(`${url.origin}/materialy/podglad-obiady-15-min-happybirth.html`, 302);
     }
+    if (
+      (lowerMatPath === '/materialy/teczka-urzedowa-i-sen-noworodka-happybirth.html' ||
+        lowerMatPath === '/materialy/atlas-rozszerzania-diety-100-produktow-happybirth.html') &&
+      !hasSessionCookie
+    ) {
+      return new NextResponse(
+        'Brak dostępu — ten materiał jest częścią Programu Poleceń Mam w Strefie Kursantki. Zaloguj się do Strefy Kursantki.',
+        {
+          status: 403,
+          headers: {
+            'Content-Type': 'text/plain; charset=utf-8',
+            'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet',
+          },
+        }
+      );
+    }
     return attachSecurityAndTracking(NextResponse.next(), true);
   }
 
