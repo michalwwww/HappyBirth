@@ -19,7 +19,6 @@ import { fill } from '@/lib/site-copy';
 import {
   is10PercentAffiliatePromo,
   is100PercentPromo,
-  isDiagnosticTestPromoAsync,
   detectClientOrderBumpEdition,
   GLOBAL_PRICING_CONFIG,
   ORDER_BUMP_GLOBAL_CATALOG,
@@ -165,31 +164,26 @@ export function PriceSection({ t, lang }: { t: HomeCopy['cena']; lang: Language 
       setRabat(0);
       setDiagnostic(false);
       setOczekujacy(c);
-      isDiagnosticTestPromoAsync(c)
-        .then((isDiag) => {
-          if (isDiag) {
+      fetch(`/api/affiliate/dashboard?validate_code=${encodeURIComponent(c)}`)
+        .then((r) => r.json())
+        .then((d) => {
+          if (d?.valid && d?.isDiagnostic) {
             setAktywny(c);
             setRabat(0);
             setDiagnostic(true);
             setWaluta('pln');
             setOczekujacy(null);
             setKodBlad(null);
-            return;
+          } else if (d?.valid && d?.discountPercent === 10) {
+            setAktywny(c);
+            setRabat(10);
+            setDiagnostic(false);
+            setOczekujacy(null);
+            setKodBlad(null);
+          } else if (fromManualApply) {
+            setOczekujacy(null);
+            setKodBlad(t.kod.blad);
           }
-          return fetch(`/api/affiliate/dashboard?validate_code=${encodeURIComponent(c)}`)
-            .then((r) => r.json())
-            .then((d) => {
-              if (d?.valid && d?.discountPercent === 10) {
-                setAktywny(c);
-                setRabat(10);
-                setDiagnostic(false);
-                setOczekujacy(null);
-                setKodBlad(null);
-              } else if (fromManualApply) {
-                setOczekujacy(null);
-                setKodBlad(t.kod.blad);
-              }
-            });
         })
         .catch(() => {
           if (fromManualApply) {

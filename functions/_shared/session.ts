@@ -100,7 +100,7 @@ export async function verifySignedSessionToken(
     const [encoded, sig] = token.split('.');
     if (!encoded || !sig) return null;
     const expectedSig = await signHmac(encoded, secret);
-    if (sig !== expectedSig) return null;
+    if (!timingSafeEqualHex(sig, expectedSig)) return null;
     const payload = JSON.parse(base64UrlDecode(encoded)) as EdgeSessionPayload;
     if (!payload.exp || payload.exp < Math.floor(Date.now() / 1000)) {
       return null;
@@ -287,4 +287,113 @@ export async function checkRateLimitD1(
   } catch {
     return true;
   }
+}
+
+const ACCESS_DURATION_MS = 548 * 24 * 60 * 60 * 1000; // 18 miesięcy (548 dni)
+
+export const TEAM_WHITELIST_EMAILS = new Set([
+  'mwspace@gmail.com',
+  'kontakt@happybirth.pl',
+  'pomoc@happybirth.pl',
+  'partner@happybirth.pl',
+  'admin@happybirth.pl',
+  'michal@happybirth.pl',
+  'maciej@happybirth.pl',
+]);
+
+export function isTeamWhitelistedEmail(email?: string | null): boolean {
+  const clean = String(email || '').trim().toLowerCase();
+  return Boolean(clean && TEAM_WHITELIST_EMAILS.has(clean));
+}
+
+export async function sha256HexEdge(input: string): Promise<string> {
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.digest('SHA-256', enc.encode(input));
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+export async function hasActiveCourseEntitlementD1(
+  db: any,
+  userId?: string | null,
+  email?: string | null,
+  isLocalDev = false
+): Promise<boolean> {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (isTeamWhitelistedEmail(cleanEmail)) {
+    return true;
+  }
+  if (!db) {
+    return Boolean(isLocalDev);
+  }
+
+  try {
+    let effectiveUserId = String(userId || '').trim();
+    if (cleanEmail || effectiveUserId) {
+      const userRow = await db
+        .prepare('SELECT id, role FROM users WHERE id = ? OR LOWER(email) = ? LIMIT 1')
+        .bind(effectiveUserId || '__NONE__', cleanEmail || '__NONE__')
+        .first()
+        .catch(() => null);
+      if (userRow?.role === 'admin') {
+        return true;
+      }
+      if (userRow?.id) {
+        effectiveUserId = String(userRow.id);
+      }
+    }
+
+    if (effectiveUserId) {
+      const enrollment = await db
+        .prepare(
+          `SELECT status, expires_at
+           FROM enrollments
+           WHERE user_id = ?
+           ORDER BY CASE WHEN status = 'active' THEN 0 ELSE 1 END, created_at DESC
+           LIMIT 1`
+        )
+        .bind(effectiveUserId)
+        .first()
+        .catch(() => null);
+
+      if (enrollment) {
+        if (enrollment.status !== 'active') return false;
+        if (enrollment.expires_at) {
+          const expMs = new Date(enrollment.expires_at).getTime();
+          if (!Number.isNaN(expMs) && expMs < Date.now()) return false;
+        }
+        return true;
+      }
+    }
+
+    const paidOrder = await db
+      .prepare(
+        `SELECT status, created_at
+         FROM orders
+         WHERE (user_id = ? OR LOWER(customer_email) = ?)
+           AND status IN ('paid', 'partially_refunded')
+           AND COALESCE(only_order_bump, 0) = 0
+         ORDER BY created_at DESC
+         LIMIT 1`
+      )
+      .bind(effectiveUserId || '__NONE__', cleanEmail || '__NONE__')
+      .first()
+      .catch(() => null);
+
+    if (paidOrder) {
+      if (paidOrder.created_at) {
+        const createdMs = new Date(paidOrder.created_at).getTime();
+        if (!Number.isNaN(createdMs) && Date.now() - createdMs <= ACCESS_DURATION_MS) {
+          return true;
+        }
+      } else {
+        return true;
+      }
+    }
+  } catch (err) {
+    console.error('Błąd weryfikacji uprawnień kursu w D1:', err);
+  }
+
+  return false;
 }

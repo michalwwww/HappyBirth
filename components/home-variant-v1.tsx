@@ -25,7 +25,6 @@ import { useI18n, Language } from '@/lib/i18n';
 import {
   is100PercentPromo,
   is10PercentAffiliatePromo,
-  isDiagnosticTestPromoAsync,
   OMNIBUS_LOWEST_30D_NOTICE_PL,
   ORDER_BUMP_TITLE_PL,
   ORDER_BUMP_DESC_PL,
@@ -663,27 +662,23 @@ export function HomeVariantV1() {
         setAppliedDiscountPercent(100);
         setIsDiagnosticPromo(false);
       } else {
-        isDiagnosticTestPromoAsync(normalized).then((ok) => {
-          if (ok) {
-            setAppliedPromo(normalized);
-            setAppliedDiscountPercent(0);
-            setIsDiagnosticPromo(true);
-            setSelectedCurrency('pln');
-            setPromoError(null);
-            return;
-          }
-          fetch(`/api/affiliate/dashboard?validate_code=${encodeURIComponent(normalized)}`)
-            .then((r) => r.json())
-            .then((d) => {
-              if (d?.valid && d?.discountPercent === 10) {
-                setAppliedPromo(normalized);
-                setAppliedDiscountPercent(10);
-                setIsDiagnosticPromo(false);
-                setPromoError(null);
-              }
-            })
-            .catch(() => {});
-        });
+        fetch(`/api/affiliate/dashboard?validate_code=${encodeURIComponent(normalized)}`)
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.valid && d?.isDiagnostic) {
+              setAppliedPromo(normalized);
+              setAppliedDiscountPercent(0);
+              setIsDiagnosticPromo(true);
+              setSelectedCurrency('pln');
+              setPromoError(null);
+            } else if (d?.valid && d?.discountPercent === 10) {
+              setAppliedPromo(normalized);
+              setAppliedDiscountPercent(10);
+              setIsDiagnosticPromo(false);
+              setPromoError(null);
+            }
+          })
+          .catch(() => {});
       }
     }
   }, []);
@@ -711,18 +706,17 @@ export function HomeVariantV1() {
       return;
     }
 
-    if (await isDiagnosticTestPromoAsync(code)) {
-      setAppliedPromo(code);
-      setAppliedDiscountPercent(0);
-      setIsDiagnosticPromo(true);
-      setSelectedCurrency('pln');
-      setPromoError(null);
-      return;
-    }
-
     try {
       const res = await fetch(`/api/affiliate/dashboard?validate_code=${encodeURIComponent(code)}`);
       const d = await res.json().catch(() => ({}));
+      if (d?.valid && d?.isDiagnostic) {
+        setAppliedPromo(code);
+        setAppliedDiscountPercent(0);
+        setIsDiagnosticPromo(true);
+        setSelectedCurrency('pln');
+        setPromoError(null);
+        return;
+      }
       if (d?.valid && d?.discountPercent === 10) {
         setAppliedPromo(code);
         setAppliedDiscountPercent(10);

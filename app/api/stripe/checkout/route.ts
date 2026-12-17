@@ -6,7 +6,6 @@ import { d1First } from '@/lib/d1';
 import {
   validatePromoCode,
   is100PercentPromo,
-  DIAGNOSTIC_PROMO_SHA256,
   BASE_COURSE_PRICE_GROSZE,
   ORDER_BUMP_PRICE_GROSZE,
   resolvePricingForCurrency,
@@ -59,23 +58,23 @@ export async function POST(req: NextRequest) {
 
     const isStandaloneOrderBump = Boolean(onlyOrderBump);
     let authenticatedEmailOverride = '';
+    const authSession = await getSession();
 
     // [DRM-01] Samodzielny Order Bump (+49 zł) dostępny wyłącznie dla zalogowanych posiadaczek aktywnego kursu
     if (isStandaloneOrderBump) {
-      const session = await getSession();
-      if (!session?.userId || !session?.email) {
+      if (!authSession?.userId || !authSession?.email) {
         return NextResponse.json(
           { error: 'Zaloguj się do Strefy Kursantki, aby dokupić Pakiet dla Taty (+49 zł).' },
           { status: 401 }
         );
       }
-      authenticatedEmailOverride = session.email.trim().toLowerCase();
+      authenticatedEmailOverride = authSession.email.trim().toLowerCase();
       if (!TEAM_WHITELIST_EMAILS.has(authenticatedEmailOverride)) {
         const activeEnrollment = await d1First<{ id: string; expires_at: string | null }>(
           `SELECT id, expires_at FROM enrollments
            WHERE user_id = ? AND status = 'active'
            ORDER BY created_at DESC LIMIT 1`,
-          [session.userId]
+          [authSession.userId]
         );
         const notExpired =
           activeEnrollment?.id &&
@@ -114,15 +113,24 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const promoSha = cleanPromo
-      ? crypto.createHash('sha256').update(cleanPromo).digest('hex')
-      : '';
-    const isDiagnosticPromo = Boolean(
-      cleanPromo &&
-        (promoSha === DIAGNOSTIC_PROMO_SHA256 ||
-          (process.env.DIAGNOSTIC_PROMO_CODE &&
-            cleanPromo === process.env.DIAGNOSTIC_PROMO_CODE.trim().toUpperCase()))
-    );
+    const configuredDiagCode = (process.env.DIAGNOSTIC_PROMO_CODE || '').trim().toUpperCase();
+    const isTeamOrLocal =
+      (authSession?.email ? TEAM_WHITELIST_EMAILS.has(authSession.email.trim().toLowerCase()) : false) ||
+      process.env.NODE_ENV !== 'production';
+    let isDiagnosticPromo = false;
+    if (configuredDiagCode.length >= 6 && cleanPromo && isTeamOrLocal) {
+      const promoShaBuf = crypto.createHash('sha256').update(cleanPromo).digest();
+      const expectedShaBuf = crypto.createHash('sha256').update(configuredDiagCode).digest();
+      if (
+        promoShaBuf.length === expectedShaBuf.length &&
+        crypto.timingSafeEqual(promoShaBuf, expectedShaBuf)
+      ) {
+        const diagRow = await d1First<{ cnt?: number }>(
+          `SELECT COUNT(*) AS cnt FROM orders WHERE promo_code = 'DIAGNOSTIC_TEST'`
+        ).catch(() => null);
+        isDiagnosticPromo = diagRow !== null && Number(diagRow?.cnt || 0) < 10;
+      }
+    }
 
     const isVip100 = cleanPromo === 'VIP100';
     let promoResult = validatePromoCode(cleanPromo);
@@ -337,8 +345,6 @@ export async function POST(req: NextRequest) {
     const sessionParams: any = {
       mode: 'payment',
       line_items: lineItems,
-      invoice_creation: { enabled: true },
-      tax_id_collection: { enabled: true },
       metadata,
       locale: activeLocale,
       success_url: `${origin}/strefa?session_id={CHECKOUT_SESSION_ID}&payment=success`,

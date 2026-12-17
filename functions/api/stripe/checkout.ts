@@ -2,6 +2,9 @@ import {
   buildEdgeCorsHeaders,
   getEdgeSession,
   timingSafeEqualHex,
+  sha256HexEdge,
+  isTeamWhitelistedEmail,
+  isLocalDevRequest,
 } from '../../_shared/session';
 
 interface Env {
@@ -13,30 +16,10 @@ interface Env {
   NEXT_PUBLIC_APP_URL?: string;
 }
 
-const DIAGNOSTIC_PROMO_SHA256 =
-  '65980e215899e8a49847d21404dd645a76e30a3719e005413b819fee10007440';
-
-async function sha256HexEdge(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
 const CHECKBOX_2_ART38_WAIVER_TEXT =
   'Tak, chcę otrzymać dostęp do kursu natychmiast po opłaceniu i zgodnie z art. 38 ust. 1 pkt 13 u.p.k. zgadzam się na utratę 14-dniowego prawa do odstąpienia od umowy';
 
 const TERMS_VERSION_SHA256 = 'baac2cea8e6c1d1bbeff5827cbb4eee13414180e36c4730d270821b6f3bad619';
-
-const TEAM_WHITELIST_EMAILS = new Set([
-  'mwspace@gmail.com',
-  'kontakt@happybirth.pl',
-  'pomoc@happybirth.pl',
-  'partner@happybirth.pl',
-  'admin@happybirth.pl',
-  'michal@happybirth.pl',
-  'maciej@happybirth.pl',
-]);
 
 type EdgeCurrency = 'pln' | 'gbp' | 'eur' | 'usd' | 'aud' | 'aed';
 
@@ -174,10 +157,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     const isStandaloneOrderBump = Boolean(onlyOrderBump);
     let authenticatedEmailOverride = '';
+    const session = await getEdgeSession(request, env);
 
     // [DRM-01] Samodzielny zakup Order Bumpa (+49 zł) dozwolony wyłącznie dla zalogowanych posiadaczek aktywnego kursu
     if (isStandaloneOrderBump) {
-      const session = await getEdgeSession(request, env);
       if (!session?.userId || !session?.email) {
         return new Response(
           JSON.stringify({
@@ -187,7 +170,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         );
       }
       authenticatedEmailOverride = session.email.trim().toLowerCase();
-      const isTeam = TEAM_WHITELIST_EMAILS.has(authenticatedEmailOverride);
+      const isTeam = isTeamWhitelistedEmail(authenticatedEmailOverride);
       if (!isTeam) {
         if (!env.DB) {
           return new Response(
@@ -233,12 +216,30 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       );
     }
 
-    const promoSha = cleanPromo ? await sha256HexEdge(cleanPromo) : '';
-    const isDiagnosticPromo = Boolean(
-      cleanPromo &&
-        (timingSafeEqualHex(promoSha, DIAGNOSTIC_PROMO_SHA256) ||
-          (env.DIAGNOSTIC_PROMO_CODE && cleanPromo === env.DIAGNOSTIC_PROMO_CODE.trim().toUpperCase()))
-    );
+    const configuredDiagCode = (env.DIAGNOSTIC_PROMO_CODE || '').trim().toUpperCase();
+    const isTeamOrLocal =
+      (session?.email ? isTeamWhitelistedEmail(session.email) : false) || isLocalDevRequest(request);
+    let isDiagnosticPromo = false;
+    if (configuredDiagCode.length >= 6 && cleanPromo && isTeamOrLocal) {
+      const [promoSha, expectedDiagSha] = await Promise.all([
+        sha256HexEdge(cleanPromo),
+        sha256HexEdge(configuredDiagCode),
+      ]);
+      if (timingSafeEqualHex(promoSha, expectedDiagSha)) {
+        if (env.DB) {
+          try {
+            const diagRow = (await env.DB.prepare(
+              `SELECT COUNT(*) AS cnt FROM orders WHERE promo_code = 'DIAGNOSTIC_TEST'`
+            ).first()) as { cnt?: number } | null;
+            isDiagnosticPromo = Number(diagRow?.cnt || 0) < 10;
+          } catch {
+            isDiagnosticPromo = false;
+          }
+        } else {
+          isDiagnosticPromo = isLocalDevRequest(request);
+        }
+      }
+    }
 
     const isVip100 = cleanPromo === 'VIP100';
     const has10Discount =
@@ -328,8 +329,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       // Kody rabatowe walidujemy wyłącznie przez nasz walidator Omnibus / D1 przed startem sesji Stripe
       params.append('allow_promotion_codes', 'false');
     }
-    params.append('invoice_creation[enabled]', 'true');
-    params.append('tax_id_collection[enabled]', 'true');
     params.append(
       'success_url',
       'https://strefa.happybirth.pl/?session_id={CHECKOUT_SESSION_ID}&payment=success'

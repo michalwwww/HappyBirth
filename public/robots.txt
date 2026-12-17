@@ -9,6 +9,7 @@ Allow: /dla-ciebie
 Allow: /o-nas
 Allow: /plan-porodu
 Allow: /kalkulator-wyprawki
+Allow: /kalkulator-macierzynski
 Allow: /regulamin
 Allow: /polityka-prywatnosci
 Allow: /polityka-cookies

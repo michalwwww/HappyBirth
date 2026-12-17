@@ -4,7 +4,12 @@
 // dodaje nagłówki bezpieczeństwa OWASP, blokuje boty reklamowe Meta/Google przed skanowaniem strefy medycznej
 // i afiliacji ([E5] & Zero-Burn Guardrails) oraz obsługuje 30-dniowe ciasteczko afiliacyjne hb_aff_ref ([D2]).
 
-import { getEdgeSession } from './_shared/session';
+import {
+  getEdgeSession,
+  hasActiveCourseEntitlementD1,
+  isTeamWhitelistedEmail,
+  isLocalDevRequest,
+} from './_shared/session';
 
 interface PagesContext {
   request: Request;
@@ -17,16 +22,6 @@ interface PagesContext {
     };
   };
 }
-
-const TEAM_WHITELIST_EMAILS = new Set([
-  'mwspace@gmail.com',
-  'kontakt@happybirth.pl',
-  'pomoc@happybirth.pl',
-  'partner@happybirth.pl',
-  'admin@happybirth.pl',
-  'michal@happybirth.pl',
-  'maciej@happybirth.pl',
-]);
 
 const AFFILIATE_COOKIE_MAX_AGE = 30 * 24 * 60 * 60; // 30 dni
 const AD_BOT_REGEX = /Facebot|facebookexternalhit|Meta-ExternalAgent|AdsBot-Google|Mediapartners-Google|Bytespider|TikTok/i;
@@ -90,6 +85,18 @@ function notFoundResponse(): Response {
   });
 }
 
+function redirectToStrefaLogin(redirectTarget: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `https://strefa.happybirth.pl/login?redirect=${encodeURIComponent(redirectTarget)}`,
+      'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet',
+      'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
 export async function onRequest(context: PagesContext): Promise<Response> {
   const url = new URL(context.request.url);
   const host = (context.request.headers.get('host') || '').toLowerCase();
@@ -106,8 +113,28 @@ export async function onRequest(context: PagesContext): Promise<Response> {
   // Znormalizowana ścieżka bez przyrostków eksportu statycznego Next.js (.html / .txt RSC)
   const cleanPath = (url.pathname.replace(/\.(html|txt)$/i, '') || '/').replace(/\/+$/, '') || '/';
 
+  // 0a. Blokada indeksacji subdomen (strefa., partnerzy., afiliacja.) w robots.txt (Ship Gate B3)
+  if (
+    url.pathname === '/robots.txt' &&
+    (host.startsWith('strefa.') || host.startsWith('partnerzy.') || host.startsWith('afiliacja.'))
+  ) {
+    return withSecurityAndTrackingHeaders(
+      new Response('User-agent: *\nDisallow: /\n', {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      }),
+      { noIndex: true, allowAffiliateCookie: false }
+    );
+  }
+
   // 0. DRM Gate dla płatnych materiałów HTML w /materialy/*
   if (url.pathname.startsWith('/materialy/')) {
+    if (isAdBot) {
+      return notFoundResponse();
+    }
     const lowerMatPath = url.pathname.toLowerCase();
 
     if (lowerMatPath === '/materialy/pakiet-kart-sytuacyjnych-dla-taty-happybirth.html') {
@@ -115,7 +142,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
       let authorized = false;
       if (session?.email) {
         const cleanEmail = session.email.trim().toLowerCase();
-        if (TEAM_WHITELIST_EMAILS.has(cleanEmail)) {
+        if (isTeamWhitelistedEmail(cleanEmail)) {
           authorized = true;
         } else if (context.env.DB) {
           try {
@@ -138,16 +165,18 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         }
       }
       if (!authorized) {
-        return new Response(
-          `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"/><meta name="robots" content="noindex,nofollow"/><title>Brak dostępu · HappyBirth.pl</title></head><body style="font-family:sans-serif;background:#FBF8F4;color:#1A1512;padding:48px 20px;text-align:center;"><h2>Materiał wyłącznie dla posiadaczy Pakietu Kart Sytuacyjnych dla Taty</h2><p style="color:#544A44;max-width:480px;margin:12px auto 24px;">Zaloguj się do Strefy Kursantki na koncie z aktywnym Order Bumpem (+49 zł), aby pobrać karty.</p><a href="https://strefa.happybirth.pl/partner" style="display:inline-block;background:#DA0271;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold;">Przejdź do Strefy Partnera →</a></body></html>`,
-          {
-            status: 403,
-            headers: {
-              'Content-Type': 'text/html; charset=utf-8',
-              'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet',
-              'Cache-Control': 'no-store',
-            },
-          }
+        return withSecurityAndTrackingHeaders(
+          new Response(
+            `<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"/><meta name="robots" content="noindex,nofollow"/><title>Brak dostępu · HappyBirth.pl</title></head><body style="font-family:sans-serif;background:#FBF8F4;color:#1A1512;padding:48px 20px;text-align:center;"><h2>Materiał wyłącznie dla posiadaczy Pakietu Kart Sytuacyjnych dla Taty</h2><p style="color:#544A44;max-width:480px;margin:12px auto 24px;">Zaloguj się do Strefy Kursantki na koncie z aktywnym Order Bumpem (+49 zł), aby pobrać karty.</p><a href="https://strefa.happybirth.pl/partner" style="display:inline-block;background:#DA0271;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold;">Przejdź do Strefy Partnera →</a></body></html>`,
+            {
+              status: 403,
+              headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Cache-Control': 'no-store',
+              },
+            }
+          ),
+          { noIndex: true, allowAffiliateCookie: false }
         );
       }
     }
@@ -157,7 +186,7 @@ export async function onRequest(context: PagesContext): Promise<Response> {
       let unlocked = false;
       if (session?.email) {
         const cleanEmail = session.email.trim().toLowerCase();
-        if (TEAM_WHITELIST_EMAILS.has(cleanEmail)) {
+        if (isTeamWhitelistedEmail(cleanEmail)) {
           unlocked = true;
         } else if (context.env.DB) {
           try {
@@ -178,14 +207,16 @@ export async function onRequest(context: PagesContext): Promise<Response> {
         }
       }
       if (!unlocked) {
-        return new Response(null, {
-          status: 302,
-          headers: {
-            Location: `${url.origin}/materialy/podglad-obiady-15-min-happybirth.html`,
-            'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet',
-            'Cache-Control': 'no-store',
-          },
-        });
+        return withSecurityAndTrackingHeaders(
+          new Response(null, {
+            status: 302,
+            headers: {
+              Location: `${url.origin}/materialy/podglad-obiady-15-min-happybirth.html`,
+              'Cache-Control': 'no-store',
+            },
+          }),
+          { noIndex: true, allowAffiliateCookie: false }
+        );
       }
     }
 
@@ -266,23 +297,28 @@ export async function onRequest(context: PagesContext): Promise<Response> {
       return notFoundResponse();
     }
 
-    // Paywall na poziomie Edge dla płatnych lekcji wideo
-    if (isProtectedPaidLessonPath(url.pathname)) {
+    // Paywall na poziomie Edge + D1 dla całej Strefy Kursantki (z wyjątkiem logowania, 4 lekcji pokazowych i powrotu ze Stripe)
+    const subPath = cleanPath.replace(/^\/strefa/, '') || '/';
+    const isLoginRoute = subPath === '/login' || subPath === '/auth/callback';
+    const isFreeLessonRoute =
+      /^\/lekcja\/(lekcja-\d+)$/.test(subPath) && FREE_PREVIEW_LESSONS.has(subPath.split('/')[2]);
+    const rawStripeSessionId = (url.searchParams.get('session_id') || '').trim();
+    const isPostStripeReturn = subPath === '/' && rawStripeSessionId.startsWith('cs_');
+
+    if (!isLoginRoute && !isFreeLessonRoute && !isPostStripeReturn) {
       const session = await getEdgeSession(context.request, context.env);
-      if (!session) {
-        return new Response(null, {
-          status: 302,
-          headers: {
-            Location: `https://strefa.happybirth.pl/login?redirect=${encodeURIComponent(cleanPath)}`,
-            'X-Robots-Tag': 'noindex, nofollow, noarchive, nosnippet',
-            'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
-          },
-        });
+      const isLocalDev = isLocalDevRequest(context.request);
+      const entitled = session
+        ? await hasActiveCourseEntitlementD1(context.env.DB, session.userId, session.email, isLocalDev)
+        : false;
+
+      if (!session || !entitled) {
+        return redirectToStrefaLogin(`${subPath}${url.search}`);
       }
     }
 
     let targetUrl = url;
-    if (!url.pathname.startsWith('/strefa')) {
+    if (!url.pathname.startsWith('/strefa') && !url.pathname.startsWith('/auth/')) {
       targetUrl = new URL(url.toString());
       targetUrl.pathname = `/strefa${url.pathname === '/' ? '' : url.pathname}`;
     }

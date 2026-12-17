@@ -68,6 +68,34 @@ export async function GET(req: NextRequest) {
   try {
     const validateCode = (req.nextUrl.searchParams.get('validate_code') || '').trim().toUpperCase();
     if (validateCode) {
+      const configuredDiagCode = (process.env.DIAGNOSTIC_PROMO_CODE || '').trim().toUpperCase();
+      if (configuredDiagCode.length >= 6) {
+        const diagSession = await getSession();
+        const isTeamOrLocal =
+          (diagSession?.email ? TEAM_WHITELIST_EMAILS.has(diagSession.email.trim().toLowerCase()) : false) ||
+          process.env.NODE_ENV !== 'production';
+        if (isTeamOrLocal) {
+          const codeShaBuf = crypto.createHash('sha256').update(validateCode).digest();
+          const expectedShaBuf = crypto.createHash('sha256').update(configuredDiagCode).digest();
+          if (
+            codeShaBuf.length === expectedShaBuf.length &&
+            crypto.timingSafeEqual(codeShaBuf, expectedShaBuf)
+          ) {
+            const diagRow = await d1First<{ cnt?: number }>(
+              "SELECT COUNT(*) AS cnt FROM orders WHERE promo_code = 'DIAGNOSTIC_TEST'"
+            ).catch(() => null);
+            if (diagRow !== null && Number(diagRow?.cnt || 0) < 10) {
+              return NextResponse.json({
+                valid: true,
+                isDiagnostic: true,
+                code: validateCode,
+                discountPercent: 0,
+              });
+            }
+          }
+        }
+      }
+
       let valid = isOfficialSemanticPromo(validateCode);
       if (!valid) {
         const aff = await d1First<any>(
