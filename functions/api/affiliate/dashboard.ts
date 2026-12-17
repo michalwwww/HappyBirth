@@ -4,6 +4,10 @@ import {
   formatSessionSetCookie,
   resolveEdgeSessionSecret,
   escapeHtml,
+  sha256HexEdge,
+  timingSafeEqualHex,
+  isTeamWhitelistedEmail,
+  isLocalDevRequest,
 } from '../../_shared/session';
 import {
   generateSmartPartnerCodeCandidates,
@@ -13,6 +17,7 @@ import {
 interface Env {
   DB?: any;
   SESSION_SECRET?: string;
+  DIAGNOSTIC_PROMO_CODE?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
 }
@@ -283,6 +288,39 @@ export async function onRequestGet(context: { request: Request; env: Env }): Pro
     const host = request.headers.get('host');
     const validateCode = (url.searchParams.get('validate_code') || '').trim().toUpperCase();
     if (validateCode) {
+      const configuredDiagCode = (env.DIAGNOSTIC_PROMO_CODE || '').trim().toUpperCase();
+      if (configuredDiagCode.length >= 6) {
+        const diagSession = await getEdgeSession(request, env);
+        const isTeamOrLocal =
+          (diagSession?.email ? isTeamWhitelistedEmail(diagSession.email) : false) ||
+          isLocalDevRequest(request);
+        if (isTeamOrLocal) {
+          const [codeSha, expectedDiagSha] = await Promise.all([
+            sha256HexEdge(validateCode),
+            sha256HexEdge(configuredDiagCode),
+          ]);
+          if (timingSafeEqualHex(codeSha, expectedDiagSha)) {
+            let underLimit = isLocalDevRequest(request);
+            if (env.DB) {
+              try {
+                const diagRow = (await env.DB.prepare(
+                  "SELECT COUNT(*) AS cnt FROM orders WHERE promo_code = 'DIAGNOSTIC_TEST'"
+                ).first()) as { cnt?: number } | null;
+                underLimit = Number(diagRow?.cnt || 0) < 10;
+              } catch {
+                underLimit = false;
+              }
+            }
+            if (underLimit) {
+              return new Response(
+                JSON.stringify({ valid: true, isDiagnostic: true, code: validateCode, discountPercent: 0 }),
+                { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
+              );
+            }
+          }
+        }
+      }
+
       let valid = isOfficialSemanticPromo(validateCode);
       if (!valid && env.DB) {
         try {

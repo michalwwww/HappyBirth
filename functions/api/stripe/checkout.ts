@@ -1,12 +1,17 @@
 import {
   buildEdgeCorsHeaders,
   getEdgeSession,
+  timingSafeEqualHex,
+  sha256HexEdge,
+  isTeamWhitelistedEmail,
+  isLocalDevRequest,
 } from '../../_shared/session';
 
 interface Env {
   DB?: any;
   STRIPE_SECRET_KEY?: string;
   SESSION_SECRET?: string;
+  DIAGNOSTIC_PROMO_CODE?: string;
   NEXT_PUBLIC_STRIPE_PRICE_ID?: string;
   NEXT_PUBLIC_APP_URL?: string;
 }
@@ -15,16 +20,6 @@ const CHECKBOX_2_ART38_WAIVER_TEXT =
   'Tak, chcę otrzymać dostęp do kursu natychmiast po opłaceniu i zgodnie z art. 38 ust. 1 pkt 13 u.p.k. zgadzam się na utratę 14-dniowego prawa do odstąpienia od umowy';
 
 const TERMS_VERSION_SHA256 = 'baac2cea8e6c1d1bbeff5827cbb4eee13414180e36c4730d270821b6f3bad619';
-
-const TEAM_WHITELIST_EMAILS = new Set([
-  'mwspace@gmail.com',
-  'kontakt@happybirth.pl',
-  'pomoc@happybirth.pl',
-  'partner@happybirth.pl',
-  'admin@happybirth.pl',
-  'michal@happybirth.pl',
-  'maciej@happybirth.pl',
-]);
 
 type EdgeCurrency = 'pln' | 'gbp' | 'eur' | 'usd' | 'aud' | 'aed';
 
@@ -162,10 +157,10 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
 
     const isStandaloneOrderBump = Boolean(onlyOrderBump);
     let authenticatedEmailOverride = '';
+    const session = await getEdgeSession(request, env);
 
     // [DRM-01] Samodzielny zakup Order Bumpa (+49 zł) dozwolony wyłącznie dla zalogowanych posiadaczek aktywnego kursu
     if (isStandaloneOrderBump) {
-      const session = await getEdgeSession(request, env);
       if (!session?.userId || !session?.email) {
         return new Response(
           JSON.stringify({
@@ -175,7 +170,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         );
       }
       authenticatedEmailOverride = session.email.trim().toLowerCase();
-      const isTeam = TEAM_WHITELIST_EMAILS.has(authenticatedEmailOverride);
+      const isTeam = isTeamWhitelistedEmail(authenticatedEmailOverride);
       if (!isTeam) {
         if (!env.DB) {
           return new Response(
@@ -221,9 +216,37 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       );
     }
 
+    const configuredDiagCode = (env.DIAGNOSTIC_PROMO_CODE || '').trim().toUpperCase();
+    const isTeamOrLocal =
+      (session?.email ? isTeamWhitelistedEmail(session.email) : false) || isLocalDevRequest(request);
+    let isDiagnosticPromo = false;
+    if (configuredDiagCode.length >= 6 && cleanPromo && isTeamOrLocal) {
+      const [promoSha, expectedDiagSha] = await Promise.all([
+        sha256HexEdge(cleanPromo),
+        sha256HexEdge(configuredDiagCode),
+      ]);
+      if (timingSafeEqualHex(promoSha, expectedDiagSha)) {
+        if (env.DB) {
+          try {
+            const diagRow = (await env.DB.prepare(
+              `SELECT COUNT(*) AS cnt FROM orders WHERE promo_code = 'DIAGNOSTIC_TEST'`
+            ).first()) as { cnt?: number } | null;
+            isDiagnosticPromo = Number(diagRow?.cnt || 0) < 10;
+          } catch {
+            isDiagnosticPromo = false;
+          }
+        } else {
+          isDiagnosticPromo = isLocalDevRequest(request);
+        }
+      }
+    }
+
     const isVip100 = cleanPromo === 'VIP100';
-    const has10Discount = cleanPromo && !isVip100 ? await isAuthorized10PercentPromo(cleanPromo, env.DB) : false;
-    if (cleanPromo && !has10Discount && !isVip100) {
+    const has10Discount =
+      cleanPromo && !isVip100 && !isDiagnosticPromo
+        ? await isAuthorized10PercentPromo(cleanPromo, env.DB)
+        : false;
+    if (cleanPromo && !has10Discount && !isVip100 && !isDiagnosticPromo) {
       return new Response(
         JSON.stringify({
           error: 'Podany kod rabatowy jest nieaktywny lub nieprawidłowy. Sprawdź pisownię kodu.',
@@ -268,13 +291,26 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       vipPromoStripeId = foundPromo.id;
     }
 
-    const normCurrency = (String(currency || 'pln').trim().toLowerCase() as EdgeCurrency);
+    const normCurrency = isDiagnosticPromo
+      ? 'pln'
+      : (String(currency || 'pln').trim().toLowerCase() as EdgeCurrency);
     const activePricing = EDGE_PRICING_TABLE[normCurrency] || EDGE_PRICING_TABLE.pln;
     const activeCurrency: EdgeCurrency = EDGE_PRICING_TABLE[normCurrency] ? normCurrency : 'pln';
     const isPln = activeCurrency === 'pln';
-    const activeLocale = String(locale || activePricing.locale || 'pl');
-    const activeCourseAmount = has10Discount ? activePricing.discounted10 : activePricing.base; // Domyślnie PLN: 44010 lub 48900 (440,10 zł lub 489,00 zł brutto)
-    const activeBumpAmount = activePricing.bump; // Domyślnie PLN: 4900 (49,00 zł brutto)
+    const activeLocale = isDiagnosticPromo ? 'pl' : String(locale || activePricing.locale || 'pl');
+    const shouldIncludeBumpItem = Boolean(includeOrderBump || isStandaloneOrderBump);
+    const activeCourseAmount = isDiagnosticPromo
+      ? shouldIncludeBumpItem && !isStandaloneOrderBump
+        ? '100'
+        : '200'
+      : has10Discount
+        ? activePricing.discounted10
+        : activePricing.base; // Domyślnie PLN: 44010 lub 48900 (440,10 zł lub 489,00 zł brutto)
+    const activeBumpAmount = isDiagnosticPromo
+      ? isStandaloneOrderBump
+        ? '200'
+        : '100'
+      : activePricing.bump; // Domyślnie PLN: 4900 (49,00 zł brutto)
 
     const buyerIp =
       request.headers.get('cf-connecting-ip') ||
@@ -283,8 +319,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     const buyerCountry = (request.headers.get('cf-ipcountry') || 'PL').toUpperCase();
     const cookieRef = parseCookie(request.headers.get('cookie'), 'hb_aff_ref') || utm?.ref || '';
     const waiverTimestamp = new Date().toISOString();
-
-    const shouldIncludeBumpItem = Boolean(includeOrderBump || isStandaloneOrderBump);
 
     const params = new URLSearchParams();
     params.append('mode', 'payment');
@@ -295,8 +329,6 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
       // Kody rabatowe walidujemy wyłącznie przez nasz walidator Omnibus / D1 przed startem sesji Stripe
       params.append('allow_promotion_codes', 'false');
     }
-    params.append('invoice_creation[enabled]', 'true');
-    params.append('tax_id_collection[enabled]', 'true');
     params.append(
       'success_url',
       'https://strefa.happybirth.pl/?session_id={CHECKOUT_SESSION_ID}&payment=success'
@@ -307,7 +339,7 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     let lineItemIndex = 0;
 
     if (!isStandaloneOrderBump) {
-      if (priceId && !has10Discount && isPln) {
+      if (priceId && !has10Discount && !isDiagnosticPromo && isPln) {
         params.append(`line_items[${lineItemIndex}][price]`, priceId);
         params.append(`line_items[${lineItemIndex}][quantity]`, '1');
       } else {
@@ -315,13 +347,15 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
         params.append(`line_items[${lineItemIndex}][price_data][unit_amount]`, activeCourseAmount);
         params.append(
           `line_items[${lineItemIndex}][price_data][product_data][name]`,
-          isPln
-            ? has10Discount
-              ? `Kurs Szkoły Rodzenia Online HappyBirth.pl (Rabat -10%: ${cleanPromo})`
-              : 'Kurs Szkoły Rodzenia Online HappyBirth.pl (52 Lekcje 4K dla Dwojga)'
-            : has10Discount
-              ? `HappyBirth Online Antenatal & Childbirth Course (52 4K Lessons · -10%: ${cleanPromo})`
-              : 'HappyBirth Online Antenatal & Childbirth Course (52 4K Lessons for Two)'
+          isDiagnosticPromo
+            ? 'Kurs Szkoły Rodzenia Online HappyBirth.pl (Transakcja Testowa Live)'
+            : isPln
+              ? has10Discount
+                ? `Kurs Szkoły Rodzenia Online HappyBirth.pl (Rabat -10%: ${cleanPromo})`
+                : 'Kurs Szkoły Rodzenia Online HappyBirth.pl (52 Lekcje 4K dla Dwojga)'
+              : has10Discount
+                ? `HappyBirth Online Antenatal & Childbirth Course (52 4K Lessons · -10%: ${cleanPromo})`
+                : 'HappyBirth Online Antenatal & Childbirth Course (52 4K Lessons for Two)'
         );
         params.append(
           `line_items[${lineItemIndex}][price_data][product_data][description]`,
@@ -372,17 +406,26 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     params.append('metadata[order_bump_included]', shouldIncludeBumpItem ? 'true' : 'false');
     params.append('metadata[only_order_bump]', isStandaloneOrderBump ? 'true' : 'false');
     params.append('metadata[order_bump_edition]', requestedEditionKey);
-    params.append('metadata[promo_code]', (has10Discount || isVip100) && !isStandaloneOrderBump ? cleanPromo : '');
-    params.append('metadata[affiliate_ref_cookie]', isStandaloneOrderBump ? '' : String(cookieRef).slice(0, 80));
+    params.append(
+      'metadata[promo_code]',
+      isDiagnosticPromo ? 'DIAGNOSTIC_TEST' : (has10Discount || isVip100) && !isStandaloneOrderBump ? cleanPromo : ''
+    );
+    params.append(
+      'metadata[promo_source_type]',
+      isDiagnosticPromo ? 'diagnostic_test' : isVip100 ? 'vip' : has10Discount ? 'promo_code' : 'none'
+    );
+    params.append('metadata[affiliate_ref_cookie]', isStandaloneOrderBump || isDiagnosticPromo ? '' : String(cookieRef).slice(0, 80));
     params.append(
       'metadata[attribution_priority]',
-      isStandaloneOrderBump
-        ? 'post_purchase_upsell'
-        : has10Discount
-          ? 'promo_code'
-          : cookieRef
-            ? 'ref_cookie'
-            : 'direct'
+      isDiagnosticPromo
+        ? 'diagnostic_test'
+        : isStandaloneOrderBump
+          ? 'post_purchase_upsell'
+          : has10Discount
+            ? 'promo_code'
+            : cookieRef
+              ? 'ref_cookie'
+              : 'direct'
     );
     params.append('metadata[waiver_art38_accepted]', 'true');
     params.append('metadata[waiver_art38_timestamp]', waiverTimestamp);

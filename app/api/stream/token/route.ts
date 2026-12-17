@@ -8,12 +8,10 @@ export const runtime = 'nodejs';
 const JWT_TTL_SECONDS = 120 * 60; // [C2] Kryptograficzny token JWT ważny przez 120 minut (7200 s)
 
 const FREE_PREVIEW_VIDEO_UIDS = new Set([
-  '5964ee4fb4fe81cd9adcd1b74d5aa05c', // Zwiastun główny
   'f8d8d8f24b917a32961efea785c9324b', // Lekcja 1 (free preview)
-  'ab0d90bf8a42fcf4d7e4debf10509f73', // Lekcja 6 (free preview)
+  'ab0d90bf8a42fcf4d7e4debf10509f73', // Lekcja 6 (free preview + zwiastun)
   'ea898b3a4f5e4b7e23d212d595b13f47', // Lekcja 26 (free preview)
   '21baa2cafef2f7731b4a36c6464ee6e8', // Lekcja 40 (free preview)
-  '623626ec3109eb70565d790c97e9a980', // Lekcja pokazowa (/wariant-1)
 ]);
 
 function isLocalHostRequest(req: NextRequest): boolean {

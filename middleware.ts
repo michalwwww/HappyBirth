@@ -60,6 +60,23 @@ export function middleware(request: NextRequest) {
   const STATIC_ASSET_EXT_REGEX =
     /\.(css|js|mjs|map|png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|eot|mp4|webm|pdf|xml|json|webmanifest)$/i;
 
+  // 0a. Blokada indeksacji subdomen (strefa., partnerzy., afiliacja.) w robots.txt (Ship Gate B3)
+  if (
+    url.pathname === '/robots.txt' &&
+    (hostname.startsWith('strefa.') || hostname.startsWith('partnerzy.') || hostname.startsWith('afiliacja.'))
+  ) {
+    return attachSecurityAndTracking(
+      new NextResponse('User-agent: *\nDisallow: /\n', {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+        },
+      }),
+      true
+    );
+  }
+
   // 0. DRM Gate dla płatnych materiałów /materialy/*
   if (url.pathname.startsWith('/materialy/')) {
     const lowerMatPath = url.pathname.toLowerCase();
@@ -218,6 +235,7 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/robots.txt',
     '/materialy/:path*',
     '/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)',
   ],

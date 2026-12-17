@@ -312,7 +312,7 @@ const HOME_PL: HomeCopy = {
     ladowanie: 'Łączymy z płatnością…',
     platnosc: 'Bezpieczna płatność Stripe: BLIK\u00A0· Karta\u00A0· Apple\u00A0Pay / Google\u00A0Pay',
     platnoscZagranica: 'Bezpieczna płatność Stripe: Karta\u00A0· Apple\u00A0Pay / Google\u00A0Pay',
-    sprzedawca: 'Sprzedawca: KLARSOLUTIONS Sp. z o.o. (KRS\u00A00001268396) · Automatyczna faktura VAT\u00A023%',
+    sprzedawca: 'Sprzedawca: KLARSOLUTIONS Sp. z o.o. (KRS\u00A00001268396) · Potwierdzenie zamówienia na e-mail',
     bladPlatnosci: 'Nie udało się otworzyć płatności. Spróbuj ponownie za chwilę.',
     bladPolaczenia: 'Brak połączenia z bramką płatności. Spróbuj ponownie za chwilę.',
     kod: {
@@ -432,7 +432,7 @@ const HOME_EN: HomeCopy = {
     ladowanie: 'Connecting to payment…',
     platnosc: 'Secure Stripe payment: BLIK\u00A0· Card\u00A0· Apple\u00A0Pay / Google\u00A0Pay',
     platnoscZagranica: 'Secure Stripe payment: Card\u00A0· Apple\u00A0Pay / Google\u00A0Pay',
-    sprzedawca: 'Seller: KLARSOLUTIONS Sp. z o.o. (KRS\u00A00001268396) · Automatic 23% VAT invoice',
+    sprzedawca: 'Seller: KLARSOLUTIONS Sp. z o.o. (KRS\u00A00001268396) · Order confirmation via email',
     bladPlatnosci: 'We could not open the payment. Please try again in a moment.',
     bladPolaczenia: 'No connection to the payment gateway. Please try again in a moment.',
     kod: {
@@ -552,7 +552,7 @@ const HOME_RU: HomeCopy = {
     ladowanie: 'Подключаем оплату…',
     platnosc: 'Безопасная оплата Stripe: BLIK\u00A0· Карта\u00A0· Apple\u00A0Pay / Google\u00A0Pay',
     platnoscZagranica: 'Безопасная оплата Stripe: Карта\u00A0· Apple\u00A0Pay / Google\u00A0Pay',
-    sprzedawca: 'Продавец: KLARSOLUTIONS Sp. z o.o. (KRS\u00A00001268396) · Автоматический счёт-фактура с НДС\u00A023%',
+    sprzedawca: 'Продавец: KLARSOLUTIONS Sp. z o.o. (KRS\u00A00001268396) · Подтверждение заказа на e-mail',
     bladPlatnosci: 'Не удалось открыть оплату. Попробуйте ещё раз через минуту.',
     bladPolaczenia: 'Нет связи с платёжным шлюзом. Попробуйте ещё раз через минуту.',
     kod: {

@@ -532,6 +532,11 @@ export function is10PercentAffiliatePromo(code?: string | null): boolean {
   return res.valid && res.discountPercent === 10;
 }
 
+export async function isDiagnosticTestPromoAsync(_rawCode?: string | null): Promise<boolean> {
+  // Walidacja kodu diagnostycznego odbywa się wyłącznie po stronie serwera dla zalogowanego zespołu
+  return false;
+}
+
 /**
  * Kody testowe 100% są wyłączone na kliencie i w produkcji.
  * Lokalny tryb deweloperski obsługuje wyłącznie jawnie skonfigurowany kod DEVTEST100.

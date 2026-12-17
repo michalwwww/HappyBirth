@@ -1,4 +1,8 @@
-import { getEdgeSession, isLocalDevRequest } from '../../_shared/session';
+import {
+  getEdgeSession,
+  hasActiveCourseEntitlementD1,
+  isLocalDevRequest,
+} from '../../_shared/session';
 
 interface Env {
   DB?: any;
@@ -8,22 +12,10 @@ interface Env {
 }
 
 const FREE_PREVIEW_VIDEO_UIDS = new Set([
-  '5964ee4fb4fe81cd9adcd1b74d5aa05c', // Zwiastun główny
   'f8d8d8f24b917a32961efea785c9324b', // Lekcja 1 (free preview)
-  'ab0d90bf8a42fcf4d7e4debf10509f73', // Lekcja 6 (free preview)
+  'ab0d90bf8a42fcf4d7e4debf10509f73', // Lekcja 6 (free preview + zwiastun)
   'ea898b3a4f5e4b7e23d212d595b13f47', // Lekcja 26 (free preview)
   '21baa2cafef2f7731b4a36c6464ee6e8', // Lekcja 40 (free preview)
-  '623626ec3109eb70565d790c97e9a980', // Lekcja pokazowa (/wariant-1)
-]);
-
-const TEAM_WHITELIST_EMAILS = new Set([
-  'mwspace@gmail.com',
-  'kontakt@happybirth.pl',
-  'pomoc@happybirth.pl',
-  'partner@happybirth.pl',
-  'admin@happybirth.pl',
-  'michal@happybirth.pl',
-  'maciej@happybirth.pl',
 ]);
 
 async function resolveEdgeStreamToken(
@@ -51,41 +43,18 @@ async function resolveEdgeStreamToken(
       if (!isLocalDev) {
         return new Response(
           JSON.stringify({ error: 'Wymagana autoryzacja sesji kursantki do odtworzenia pełnej lekcji.' }),
-          { status: 401, headers: { 'Content-Type': 'application/json' } }
+          { status: 401, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
         );
       }
-    } else if (env.DB) {
-      const cleanEmail = String(session.email || '').trim().toLowerCase();
-      const isTeam = TEAM_WHITELIST_EMAILS.has(cleanEmail) || session.role === 'admin';
-      if (!isTeam) {
-        try {
-          const entitlement = await env.DB.prepare(
-            `SELECT u.id
-             FROM users u
-             LEFT JOIN enrollments e ON e.user_id = u.id
-             LEFT JOIN orders o ON (o.user_id = u.id OR o.customer_email = u.email)
-             WHERE (u.id = ? OR u.email = ?)
-               AND (
-                 (e.status = 'active' AND (e.expires_at IS NULL OR datetime(e.expires_at) > datetime('now')))
-                 OR (e.id IS NULL AND o.status IN ('paid', 'partially_refunded') AND datetime(o.created_at, '+548 days') > datetime('now'))
-                 OR u.role IN ('admin', 'partner')
-               )
-             LIMIT 1`
-          )
-            .bind(session.userId, cleanEmail)
-            .first();
-
-          if (!entitlement) {
-            return new Response(
-              JSON.stringify({
-                error: 'Brak aktywnego lub ważnego (18 miesięcy / 548 dni) dostępu do pełnego kursu.',
-              }),
-              { status: 403, headers: { 'Content-Type': 'application/json' } }
-            );
-          }
-        } catch {
-          // W razie przejściowego błędu D1 przepuszczamy zweryfikowaną kryptograficznie sesję HMAC
-        }
+    } else {
+      const entitled = await hasActiveCourseEntitlementD1(env.DB, session.userId, session.email, isLocalDev);
+      if (!entitled) {
+        return new Response(
+          JSON.stringify({
+            error: 'Brak aktywnego lub ważnego (18 miesięcy / 548 dni) dostępu do pełnego kursu.',
+          }),
+          { status: 403, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
+        );
       }
     }
   }
@@ -114,7 +83,7 @@ async function resolveEdgeStreamToken(
             ttlMinutes: 120,
             signed: true,
           }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } }
+          { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
         );
       }
     } catch {
@@ -131,7 +100,7 @@ async function resolveEdgeStreamToken(
       ttlMinutes: 120,
       signed: false,
     }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } }
+    { status: 200, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } }
   );
 }
 

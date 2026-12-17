@@ -55,7 +55,7 @@ export default function PolitykaPrywatnosciPage() {
                 <strong>Realizacja zamówienia i dostęp do Strefy Kursantki</strong> (art. 6 ust. 1 lit. b RODO – niezbędność do wykonania umowy): przetwarzamy Twój adres e-mail, imię, dane transakcji oraz rejestr dowodowy zgód konsumenckich w celu udostępnienia kursu na okres <strong>18 miesięcy (548 dni) od momentu zakupu</strong>.
               </li>
               <li>
-                <strong>Wypełnienie obowiązków prawno-podatkowych (w tym VAT OSS / Stripe Tax)</strong> (art. 6 ust. 1 lit. c RODO): wystawianie faktur, prowadzenie księgowości i archiwizacja dokumentów rozliczeniowych.
+                <strong>Wypełnienie obowiązków prawno-podatkowych (w tym VAT OSS / Stripe Tax)</strong> (art. 6 ust. 1 lit. c RODO): prowadzenie księgowości, ewidencji sprzedaży i archiwizacja dokumentów rozliczeniowych.
               </li>
               <li>
                 <strong>Obsługa zapytań i wsparcie techniczne</strong> (art. 6 ust. 1 lit. f RODO – prawnie uzasadniony interes Administratora): kontakt w sprawach związanych z obsługą konta lub zgłoszeniami reklamacyjnymi.
@@ -101,7 +101,7 @@ export default function PolitykaPrywatnosciPage() {
               <li><strong>Cloudflare Inc.</strong> (USA / UE) – bezpieczny hosting na serwerach Cloudflare Pages, baza Cloudflare D1 oraz streaming wideo Cloudflare Stream (z zachowaniem Standardowych Klauzul Umownych SCC);</li>
               <li><strong>Stripe Payments Europe Ltd.</strong> (UE / USA, SCC) – bezpieczne procesowanie transakcji BLIK, kart płatniczych, Klarna, Apple Pay i Google Pay oraz obsługa podatku VAT OSS / Stripe Tax;</li>
               <li><strong>Resend Inc.</strong> (USA, Standardowe Klauzule Umowne SCC) – wysyłka transakcyjnych potwierdzeń zakupu (trwały nośnik), jednorazowych linków logowania (Magic Link) oraz edukacyjnych wiadomości e-mail dla subskrybentek narzędzi PDF;</li>
-              <li><strong>Biuro rachunkowo-księgowe</strong> – w celu obsługi faktur i rozliczeń podatkowych.</li>
+              <li><strong>Biuro rachunkowo-księgowe</strong> – w celu obsługi księgowości i rozliczeń podatkowych.</li>
             </ul>
           </section>
 
